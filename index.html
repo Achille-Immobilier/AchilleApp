@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="ach-version" content="v12.68">
+<meta name="ach-version" content="v13.00">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <!-- v12.65 : l'application s'installe sur l'écran d'accueil (icône + plein écran). Pas de service worker : aucune copie en cache. -->
 <script>/* le fichier « manifest » (Android) n'est déclaré que sur téléphone ou tablette : sur ordinateur, strictement rien ne change, pas même l'icône « installer » du navigateur */
@@ -1861,7 +1861,7 @@ document.addEventListener('DOMContentLoaded',function(){ window.numFmtAll(); });
     </div>
   </div>
   </div>
-  <div class="logo-ver app-ver">Achille App — v12.68</div>
+  <div class="logo-ver app-ver">Achille App — v13.00</div>
 </aside>
 <div id="mob-bk" onclick="mobNav(false)"></div>
 <button class="sidebar-toggle" id="sidebar-toggle" onclick="toggleSidebar()" title="Réduire la barre latérale">‹</button>
@@ -15053,7 +15053,7 @@ window.downloadProspection=function(){var url=_prospBlobUrl();var a=document.cre
     try{ _it_boot(); }catch(e){}   /* v12.52 */
     var ov=document.getElementById('ach-login-overlay'); if(ov) ov.classList.add('ach-hidden');
     var ub=document.getElementById('ach-userbar'); if(ub) ub.style.display='none';
-    var verEl=document.querySelector('.logo-ver'); if(verEl) verEl.textContent='v12.68';
+    var verEl=document.querySelector('.logo-ver'); if(verEl) verEl.textContent='v13.00';
     flag('Synchronis\u00e9');
     // fin de l'init : on autorise la journalisation des actions
     setTimeout(function(){ installInterceptor._init=false; }, 1500);
@@ -19042,6 +19042,119 @@ window.ACH_PDF={edl:"data:application/pdf;base64,JVBERi0xLjcKJcK1wrYKJSBXcml0dGV
     if(!/-/.test(last)) return pgVilleTitle(v);
     return pgVilleTitle((/^(le|la|les|l')$/i.test(prev)? prev+' ' : '')+last);
   }
+  /* ══ v13.00 — LECTURE RENFORCÉE DES ANNONCES (demande de Laurent, 02/12/2026) ═══════════════════
+     Constat sur 26 fiches Fipac réelles et des annonces SeLoger / Leboncoin / PAP : l'étage, le nombre
+     d'étages, l'année, les pièces et le descriptif étaient écrits sur la page, mais dans une forme que
+     le lecteur ne connaissait pas (« Étage 2/8 », « Ét : 1 / 6 », « 6ᵉ étage », « deuxième étage »,
+     année seule sur sa ligne, « immeuble de 1903 », « Résidence 1993 »…).
+     Règle inchangée : on ne lit QUE ce qui est écrit sur la page ; rien n'est déduit ni inventé.
+     pgEtageInfos (qui sert aussi au passage sur les fiches existantes) n'est PAS modifiée. */
+  var _PG_SUF='(?:ers?|[èe]re|[èée]mes?|emes?|nde?|e|è|é|\\u1d49\\u02b3|\\u1d49|\\u00b0|\\u00ba)';
+  var _PG_ORD='premier|deuxi[èe]me|second|troisi[èe]me|quatri[èe]me|cinqui[èe]me|sixi[èe]me|septi[èe]me|huiti[èe]me|neuvi[èe]me|dixi[èe]me|onzi[èe]me|douzi[èe]me';
+  var _PG_ORDN={premier:1,deuxieme:2,second:2,troisieme:3,quatrieme:4,cinquieme:5,sixieme:6,septieme:7,huitieme:8,neuvieme:9,dixieme:10,onzieme:11,douzieme:12};
+  var _PG_NB={un:1,une:1,deux:2,trois:3,quatre:4,cinq:5,six:6,sept:7,huit:8,neuf:9,dix:10};
+  function pgEtFmt(n){ n=(''+n).trim(); if(/^(?:rdc|rez)/i.test(n) || /^0+$/.test(n)) return 'RDC'; n=''+parseInt(n,10); return n==='1'?'1er':n+'e'; }
+  /* étage du bien + nombre d'étages de l'immeuble */
+  function pgEtageLire(t){
+    t=''+(t||''); var o={etage:'',etimm:''}, m, k, re, best=null;
+    var RZ='RDC|rez[- ]de[- ]chauss[ée]e', PASNB='(?!\\s*(?:pi[èe]ces?|chambres?|m[²2]))';
+    /* 1 — forme « fiche » : Étage 2/8 · Étage 1er / 5 · Étage : 5/6 · Étage 3 sur 4 */
+    m=t.match(new RegExp('[ée]tage\\s*:?\\s*('+RZ+'|\\d{1,2})\\s*'+_PG_SUF+'?\\s*(?:\\/|sur)\\s*(\\d{1,2})(?![\\d\\/])'+PASNB,'i'));
+    if(m){ o.etage=pgEtFmt(m[1]); o.etimm=m[2]; }
+    /* 2 — abréviation Fipac : « Ét : 1 / 6 », « Ét : 8e / 8 », « Ét : 3 » (accent exigé : jamais le mot « et ») */
+    if(!o.etage){ m=t.match(/[Éé]t\.?\s*:\s*(RDC|\d{1,2})\s*(?:er|e|ème)?(?:\s*(?:\/|sur)\s*(\d{1,2})(?![\d\/]))?/); if(m){ o.etage=pgEtFmt(m[1]); if(m[2]) o.etimm=m[2]; } }
+    /* 3 — libellés des portails : « Étage de votre bien » puis la valeur · « Étage : 3 » · ligne « Étage 3 » */
+    if(!o.etage){ m=t.match(new RegExp('[ée]tage\\s+(?:de\\s+votre\\s+bien|du\\s+bien|du\\s+logement|de\\s+l[\'’]appartement)\\s*:?\\s*('+RZ+'|\\d{1,2})(?!\\d)','i')); if(m) o.etage=pgEtFmt(m[1]); }
+    if(!o.etage){ m=t.match(new RegExp('[ée]tage\\s*:\\s*('+RZ+'|\\d{1,2})(?!\\d)'+PASNB,'i')) || t.match(new RegExp('(?:^|\\n)[ \\t]*[ée]tage[ \\t]+(\\d{1,2})[ \\t]*'+_PG_SUF+'?[ \\t]*(?=\\n|$)','i')); if(m) o.etage=pgEtFmt(m[1]); }
+    /* 4 — dans le texte : « au 6ᵉ étage », « 1er etage », « 4ème et dernier étage », « deuxième étage » ;
+           la PREMIÈRE mention l'emporte ; « 5 étages » (pluriel = l'immeuble) n'est jamais pris pour l'étage du bien */
+    if(!o.etage){
+      re=new RegExp('(?:^|[^\\d.,\\/])(\\d{1,2})\\s*'+_PG_SUF+'?\\s*(et\\s+(?:avant[- ])?dernier\\s+)?[ée]tage(?![sa-zà-ÿ])','i'); k=re.exec(t);
+      if(k) best={i:k.index, n:parseInt(k[1],10), d:k[2]||''};
+      re=new RegExp('(?:^|[^a-zà-ÿ])('+_PG_ORD+')\\s+(et\\s+(?:avant[- ])?dernier\\s+)?[ée]tage(?![sa-zà-ÿ])','i'); k=re.exec(t);
+      if(k && (!best || k.index<best.i)) best={i:k.index, n:_PG_ORDN[k[1].toLowerCase().replace(/è/g,'e')], d:k[2]||''};
+      if(best && best.n>=0 && best.n<=60){ o.etage=pgEtFmt(best.n); if(best.d && !/avant/i.test(best.d) && best.n>0) o.etimm=''+best.n; }   /* « 6e et dernier étage » : l'immeuble a 6 étages */
+    }
+    /* 5 — rez-de-chaussée (règle d'origine) */
+    if(!o.etage && /rez[- ]de[- ]chauss|\bRDC\b/i.test(t)) o.etage='RDC';
+    if(!o.etimm){ m=t.match(/[ée]tage\s+sur\s+(deux|trois|quatre|cinq|six|sept|huit|neuf|dix)(?![a-zà-ÿ])/i); if(m) o.etimm=''+_PG_NB[m[1].toLowerCase()]; }   /* « au premier étage sur trois » */
+    /* nombre d'étages : libellé des portails, puis « immeuble de 5 étages », « petite copropriété de 3 étages » */
+    if(!o.etimm){ m=t.match(/nombre\s+d['’][ée]tages?(?:\s+(?:dans|de)\s+l['’]immeuble|\s+du\s+b[âa]timent)?\s*:?\s*(\d{1,2})(?!\d)/i); if(m) o.etimm=m[1]; }
+    if(!o.etimm){ m=t.match(/(?:immeubles?|r[ée]sidences?|copropri[ée]t[ée]s?|b[âa]timents?)\s+(?:[a-zà-ÿ'’\-]+\s+){0,4}?(?:de|sur|à|en|comptant|comprenant)\s+(\d{1,2})\s*(?:[ée]tages|niveaux)/i); if(m) o.etimm=m[1]; }
+    return o;
+  }
+  window.pgEtageLire=pgEtageLire;
+  /* « 4 pièces », « trois chambres » : les chiffres d'abord (comme avant : « 2/3 pièces » → 3), les mots ensuite ;
+     ex = ce qui, juste après, montre qu'il ne s'agit pas du compte (« 2 pièces d'eau », « chambre de service ») ;
+     une = accepter « une … » (oui pour les chambres ; non pour les pièces : « une pièce » n'est presque jamais le compte) */
+  function pgNbLire(t, mot, ex, une){
+    var k, n, re=new RegExp('(\\d{1,2})\\s*(?:'+mot+')(?![a-zà-ÿ])','gi');
+    while((k=re.exec(t))){ if(ex && ex.test(t.slice(re.lastIndex, re.lastIndex+28))) continue; n=parseInt(k[1],10); if(n>=1 && n<=30) return ''+n; }
+    re=new RegExp('(?:^|[^a-zà-ÿ])('+(une?'une|':'')+'deux|trois|quatre|cinq|six|sept|huit)\\s+(?:'+mot+')(?![a-zà-ÿ])','gi');
+    while((k=re.exec(t))){ if(ex && ex.test(t.slice(re.lastIndex, re.lastIndex+28))) continue; return ''+_PG_NB[k[1].toLowerCase()]; }
+    return '';
+  }
+  var _PG_EX_PIECES=/^\s*(?:d['’]eau|de\s+(?:r[ée]ception|service|vie|nuit|rangement)|[àa]\s+vivre|en\s+enfilade|principale(?!s)|attenante|ind[ée]pendante|suppl[ée]mentaire|aveugle)/i;
+  var _PG_EX_CHAMBRES=/^\s*de\s+(?:service|bonne)/i;
+  /* année de construction : uniquement quand le texte parle bien de la CONSTRUCTION de l'immeuble
+     (jamais l'année d'un ravalement, de travaux, d'un diagnostic, d'un règlement…).
+     Une DÉCENNIE (« immeuble des années 1930 », « années 70 ») donne l'année de début (1930, 1970) : c'est ce que
+     l'équipe saisit elle-même — sur les fiches réelles, 14 cas sur 17 ; les 3 autres avaient ensuite l'année exacte. */
+  function pgAnneeLire(t){
+    t=''+(t||''); var m, k, re, c=[];
+    var Y='((?:1[6-9]|20)\\d{2})(?!\\d)(?!\\s*(?:m[²2]|€|euros?|lots?|\\/))', max=(new Date()).getFullYear()+4;
+    var ok=function(y){ y=parseInt(y,10); return y>=1600 && y<=max; };
+    var MAUV=/raval|r[ée]nov|refai|refect|travaux|r[ée]habilit|restaur|modernis|vot[ée]|chang|remplac|isol|\bDPE\b|diagnos|r[ée]alis|acqui|achet|vendu|install|neuve?s?\b|r[ée]cemment|taxe|fonci|charges|loyer|prix|honorair|budget|provision|montant|r[èe]glement|notari|syndic|assembl|depuis|v[ée]randa|extension|sur[ée]l[ée]v|piscine|cuisine|salle|toiture|chaudi/i;
+    var NOM='(?:immeubles?|r[ée]sidences?|copropri[ée]t[ée]s?|b[âa]timents?|b[âa]tisses?|h[ôo]tel\\s+particulier|maisons?)(?![a-zà-ÿ])';
+    /* 1 — libellé : « Année de construction : 1968 », « Année construction : 1907 » (valeur parfois à la ligne suivante) */
+    m=t.match(new RegExp('(?:ann[ée]e|date)\\s+(?:de\\s+)?construction\\s*:?\\s*'+Y,'i')); if(m && ok(m[1])) return m[1];
+    /* 2 — construit / édifié / achevé / livré / bâti / datant … (en) 1999 */
+    re=new RegExp('(?:constructions?|construite?s?|[ée]difi[ée]e?s?|[ée]rig[ée]e?s?|b[âa]tie?s?|achev[ée]e?s?|livr[ée]e?s?|datant)(?![a-zà-ÿ])([^.\\d\\n;:!?]{0,34}?)'+Y,'gi');
+    while((k=re.exec(t))){ if(!MAUV.test(k[1]) && ok(k[2])){ c.push({i:k.index, y:k[2]}); break; } }
+    /* 3 — « Résidence 1993 », « immeuble de 1903 », « résidence moderne et sécurisée de 2006 » */
+    re=new RegExp(NOM+'(?:\\s+|\\s*\\()'+Y,'gi');
+    while((k=re.exec(t))){ if(ok(k[1])){ c.push({i:k.index, y:k[1]}); break; } }
+    re=new RegExp(NOM+'([^.\\d\\n;:!?()]{0,48}?)[\\s(](?:de|des\\s+ann[ée]es|d[ée]but\\s+des\\s+ann[ée]es|fin\\s+des\\s+ann[ée]es|ann[ée]es|datant\\s+de)\\s+'+Y,'gi');
+    while((k=re.exec(t))){ if(!MAUV.test(k[1]) && ok(k[2])){ c.push({i:k.index, y:k[2]}); break; } }
+    /* 4 — décennie à deux chiffres : « immeuble des années 30 », « construction des années 70 » */
+    re=new RegExp('(?:'+NOM+'|constructions?|construite?s?|datant)([^.\\d\\n;:!?]{0,40}?)ann[ée]es\\s+([2-9]0)(?!\\d)(?!\\s*(?:ans|m[²2]|€))','gi');
+    while((k=re.exec(t))){ if(!MAUV.test(k[1])){ c.push({i:k.index, y:'19'+k[2]}); break; } }
+    if(!c.length) return '';
+    c.sort(function(a,b){ return a.i-b.i; });
+    return c[0].y;
+  }
+  window.pgAnneeLire=pgAnneeLire;
+  /* FICHE FIPAC : la page a toujours la même forme —
+       ligne résumée  « A54m²2PÉt : 1 / 6BalconASC »  (type, surface, pièces, étage / étages, ascenseur)
+       « Description du bien » → le texte de l'annonce, EN ENTIER
+       « Caractéristiques » → chauffage, année de construction seule sur sa ligne, cave, parking…
+     On lit ces rubriques telles quelles : c'est exactement ce qui est affiché. Renvoie null si ce n'est pas une fiche Fipac. */
+  function pgFipacLire(full){
+    var L=(''+(full||'')).split('\n').map(function(x){ return x.replace(/[\s\u00a0]+/g,' ').trim(); });
+    var iD=-1, iC=-1, iP=-1, iZ=-1, lien=false, i, m, o={};
+    var reZ=/^[A-Z]{1,2} ?(\d{1,4}(?:[.,]\d{1,2})?) ?m[²2] ?(\d{1,2})(?: ?\/ ?\d{1,2})? ?P(?![a-z])/;
+    for(i=0;i<L.length;i++){
+      if(iD<0){ if(/^Description du bien ?:?$/i.test(L[i])) iD=i; else { if(iZ<0 && reZ.test(L[i])) iZ=i; if(/^Lien de l.annonce/i.test(L[i])) lien=true; } }
+      else if(iC<0){ if(/^Caract[ée]ristiques ?:?$/i.test(L[i])) iC=i; }
+      else if(iP<0 && /^(?:Propri[ée]taire|Commentaires|Mon Agenda)(?![a-zà-ÿ])/i.test(L[i])){ iP=i; break; }
+    }
+    if(iD<0 || iC<=iD || iC-iD>60 || !(iZ>=0 || lien || iP>=0)) return null;
+    o.desc=L.slice(iD+1,iC).filter(function(x){ return x; }).join('\n').slice(0,4000);
+    var fin=(iP>=0? iP : Math.min(L.length, iC+25));
+    for(i=iC+1;i<fin;i++){ if(/^(?:1[6-9]|20)\d\d$/.test(L[i])){ o.annee=L[i]; break; } }
+    if(iZ>=0){
+      var z=L[iZ]; m=z.match(reZ);
+      o.surface=pgAdNum(m[1]); o.pieces=''+parseInt(m[2],10);
+      m=z.match(/Ét\.? ?: ?(RDC|\d{1,2}) ?(?:er|e|ème)?(?: ?\/ ?(\d{1,2})(?!\d))?/);
+      if(m){ o.etage=pgEtFmt(m[1]); if(m[2]) o.etimm=m[2]; }
+      if(/ASC ?$/.test(z)) o.asc='oui';
+      if(/Bal(?:con| ?:)/.test(z)) o.balcon=1;
+      if(/Ter(?:rasse| ?:)/.test(z)) o.terrasse=1;
+      if(/Jar(?:din| ?:)/.test(z)) o.jardin=1;
+    }
+    return o;
+  }
+  window.pgFipacLire=pgFipacLire;
   window.pgParseAdText=function(txt){
     var t=(' '+(txt||'')+' ').replace(/\u00a0/g,' ');
     /* ── nettoyage des sections parasites des portails ──
@@ -19066,15 +19179,25 @@ window.ACH_PDF={edl:"data:application/pdf;base64,JVBERi0xLjcKJcK1wrYKJSBXcml0dGV
     if(best>=10000) out.prix=best;
     /* surface : m² non précédé de €/ */
     m=t.match(/(?:^|[^€\/\d,.])(\d{1,3}(?:[.,]\d{1,2})?)\s*m[²2](?![a-zA-Z0-9])/); if(m){ var sf=pgAdNum(m[1]); if(sf>=8&&sf<=1500) out.surface=sf; }
-    m=t.match(/(\d{1,2})\s*pi[èe]ces?/i); if(m) out.pieces=m[1];
-    m=t.match(/(\d{1,2})\s*chambres?/i); if(m) out.chambres=m[1];
-    if(!out.chambres){ m=t.match(/\b(une|deux|trois|quatre|cinq)\s+chambres?/i);
-      if(m) out.chambres={une:'1',deux:'2',trois:'3',quatre:'4',cinq:'5'}[m[1].toLowerCase()]; }
-    m=t.match(/(\d{1,2})\s*(?:er|e|è|ème|eme)?\s*étage/i); if(m) out.etage=(m[1]==='1'?'1er':m[1]+'e');
-    else if(/rez[- ]de[- ]chauss|\bRDC\b/i.test(t)) out.etage='RDC';
-    var _ei=pgEtageInfos(t); if(_ei.etimm) out.etimm=_ei.etimm; if(_ei.asc) out.asc=_ei.asc;   /* v11.64 */
-    m=t.match(/(?:DPE|classe\s+énerg\w*|GES)\s*[:\-]?\s*([A-G])\b/i); if(m) out.dpe=m[1].toUpperCase();
-    m=t.match(/(?:année?\s+de\s+construction|construit|b[âa]ti|datant\s+de(?:s\s+années)?)\D{0,12}((?:18|19|20)\d{2})/i); if(m) out.annee=m[1];
+    /* v13.00 — pièces / chambres : « 2 pièces d'eau » et « chambre de service » écartés ; à défaut le libellé des portails
+       (« Nombre de pièces » puis la valeur), puis « T3 » / « F3 » (jamais une ligne de tram, ni « T1 bis », ni « F2/F3 ») */
+    var _np=pgNbLire(t,'pi[èe]ces?',_PG_EX_PIECES); if(_np) out.pieces=_np;
+    if(!out.pieces){ m=t.match(/nombre\s+de\s+pi[èe]ces\s*:?\s*(\d{1,2})(?!\d)/i); if(m) out.pieces=m[1]; }
+    if(!out.pieces){ var _reT=/(?:^|[^A-Za-zÀ-ÿ0-9])[TF]\s?([1-9])(?!\s?bis)(?![\dA-Za-zÀ-ÿ\/])/g, _kT;
+      while((_kT=_reT.exec(t))){ if(/(?:^|[\s(,;:'’])(?:tram\w*|lignes?|bus|rer|m[ée]tro|proche|du|le|au|par|et)\s*:?\s*$|[,\/]\s*$/i.test(t.slice(Math.max(0,_kT.index-12), _kT.index+1))) continue; out.pieces=_kT[1]; break; } }
+    var _nc=pgNbLire(t,'chambres?',_PG_EX_CHAMBRES,true); if(_nc) out.chambres=_nc;
+    if(!out.chambres){ m=t.match(/nombre\s+de\s+chambres\s*:?\s*(\d{1,2})(?!\d)/i); if(m) out.chambres=m[1]; }
+    /* v13.00 — étage du bien et nombre d'étages (pgEtageLire) ; l'ancienne lecture du nombre d'étages reste en repli */
+    var _el=pgEtageLire(t); if(_el.etage) out.etage=_el.etage;
+    var _ei=pgEtageInfos(t); if(_el.etimm || _ei.etimm) out.etimm=_el.etimm||_ei.etimm; if(_ei.asc) out.asc=_ei.asc;   /* v11.64 */
+    if(/(?:pas\s+d['’]|aucun\s+)ascenseur/i.test(t)) out.asc='non';
+    if(out.etimm && /^\d/.test(out.etage||'') && parseInt(out.etimm,10)<parseInt(out.etage,10)) delete out.etimm;
+    /* DPE — v13.00 : sur Leboncoin l'échelle complète « A B C D E F G » suit le libellé : ce n'est PAS la note du bien */
+    var _reD=/(?:DPE|classe\s+énerg\w*)\s*[:\-]?\s*([A-G])\b/gi, _kD;
+    while((_kD=_reD.exec(t))){ if(/^\s*[B-G]\s+[C-G]\s+[D-G]\b/.test(t.slice(_reD.lastIndex,_reD.lastIndex+14))) continue; out.dpe=_kD[1].toUpperCase(); break; }
+    if(!out.dpe){ m=t.match(/GES\s*[:\-]?\s*([A-G])\b(?!\s*[B-G]\s+[C-G]\s+[D-G]\b)/i); if(m) out.dpe=m[1].toUpperCase(); }
+    /* v13.00 — année de construction (pgAnneeLire) */
+    var _an=pgAnneeLire(t); if(_an) out.annee=_an;
     /* téléphone : mobile d'abord (la pige vise des particuliers) ; un fixe n'est retenu
        que sur un texte collé « propre » — le blob du bouton navigateur contient le JSON-LD
        du portail, dont le standard de SeLoger (01 53 38 28 00) qu'il ne faut PAS ramasser */
@@ -19124,7 +19247,7 @@ window.ACH_PDF={edl:"data:application/pdf;base64,JVBERi0xLjcKJcK1wrYKJSBXcml0dGV
        · tout le reste (CGU, consentement, formulaires, estimation…) → coupe le bloc.
        Le meilleur bloc devient le descriptif ; aucun bloc → descriptif VIDE,
        un champ vide vaut mieux qu'un pavé illisible. */
-    var _reUI=/conditions g\u00e9n\u00e9rales|consentement|cookies?\b|tracking|confidentialit\u00e9|vous acceptez|envoyer un message|proposer un prix|signaler cette annonce|estimez? (?:la valeur|mon bien|votre bien)|estimation immobili\u00e8re|identifiant\s*:|s['\u2019]ouvre dans un nouvel onglet|politique de|cr\u00e9er une alerte|d\u00e9poser une annonce|se connecter|mon compte|georisques|donn\u00e9es personnelles/i;
+    var _reUI=/conditions g\u00e9n\u00e9rales|consentement|cookies?\b|tracking|confidentialit\u00e9|vous acceptez|envoyer un message|proposer un prix|signaler cette annonce|estimez? (?:la valeur|mon bien|votre bien)|estimation immobili\u00e8re|identifiant\s*:|s['\u2019]ouvre dans un nouvel onglet|politique de|cr\u00e9er une alerte|d\u00e9poser une annonce|se connecter|mon compte|georisques|donn\u00e9es personnelles|caract\u00e8re raciste|concernant la vie priv\u00e9e|^\u00c9v[\u00e8e]nements\s*:/i;
     function pgProseScore(L){
       if(L.length<80 || _reUI.test(L)) return 0;
       if(/^[\[{]|"@(?:context|type)"|":\s*"/.test(L)) return 0;
@@ -19135,6 +19258,8 @@ window.ACH_PDF={edl:"data:application/pdf;base64,JVBERi0xLjcKJcK1wrYKJSBXcml0dGV
     function pgProseCont(L){
       if(!L.length || L.length>300 || _reUI.test(L)) return false;
       if(/^(?:une?|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|des)\s+[a-zà-ÿ]/i.test(L) && L.length<=60) return true;   /* v10.23 : composition sans puces (« Une entrée… », « Un salon ») */
+      /* v13.00 : phrase courte de l'annonce (« Visites sur rendez-vous. », « 2 pièces 49 m2. 1 chambre. Balcon. Cave. ») */
+      if(L.length>=18 && /[a-zà-ÿ0-9²)][.!…]$/i.test(L) && /[a-zà-ÿ]{3,}[ ,'’]+[a-zà-ÿ0-9]{2,}/i.test(L) && !/^(?:voir|afficher|calculer|demander|contacter|envoyer|signaler|partager|imprimer|d[ée]couvr|estime[rz]|simule[rz]|publi[ée]|mise? [àa] jour|r[ée]f)/i.test(L)) return true;
       return /^[\u2022\u25cf\u25aa\-\u2013*]/.test(L) || /[;:]\s*$/.test(L) || /\u20ac/.test(L);
     }
     var _lines=t.split(/\n+/).map(function(x){return x.trim();});
@@ -19159,6 +19284,19 @@ window.ACH_PDF={edl:"data:application/pdf;base64,JVBERi0xLjcKJcK1wrYKJSBXcml0dGV
     if(_blocks.length){
       _blocks.sort(function(a,b){return b.s-a.s;});
       out.descriptif=_blocks[0].t.join('\n').slice(0,2600);
+    }
+    /* v13.00 — FICHE FIPAC : ligne résumée, « Description du bien » et « Caractéristiques » font foi (pgFipacLire) */
+    var _fp=pgFipacLire(full);
+    if(_fp){
+      if(_fp.desc) out.descriptif=_fp.desc;                       /* le texte de l'annonce en entier, jamais la mention légale */
+      if(_fp.etage){ out.etage=_fp.etage; if(_fp.etimm) out.etimm=_fp.etimm; else if(out.etimm && /^\d/.test(out.etage) && parseInt(out.etimm,10)<parseInt(out.etage,10)) delete out.etimm; }
+      if(_fp.asc && !out.asc) out.asc=_fp.asc;
+      if(_fp.annee) out.annee=_fp.annee;
+      /* pièces : ce que le vendeur annonce en tête de son texte (« 4 pièces de 90 m² ») ; sinon le chiffre de Fipac */
+      if(_fp.pieces){ var _tete=pgNbLire((_fp.desc||'').slice(0,200),'pi[èe]ces?',_PG_EX_PIECES); out.pieces=_tete||_fp.pieces; }
+      /* surface : celle du texte, sauf si elle s'écarte nettement de la fiche (un « balcon de 12 m² » lu à la place) */
+      if(_fp.surface>=8 && _fp.surface<=1500 && (!out.surface || Math.abs(out.surface-_fp.surface)>_fp.surface*0.15)) out.surface=_fp.surface;
+      ['balcon','terrasse','jardin'].forEach(function(w){ if(_fp[w]) out[w]=1; });
     }
     /* ── vendeur : le nom du contact, s'il est affich\u00e9 pr\u00e8s du t\u00e9l\u00e9phone ──
        (SeLoger particulier : \u00ab Guillaume \u00bb juste au-dessus du num\u00e9ro) */
