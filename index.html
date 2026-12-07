@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="ach-version" content="v13.00">
+<meta name="ach-version" content="v13.01">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <!-- v12.65 : l'application s'installe sur l'écran d'accueil (icône + plein écran). Pas de service worker : aucune copie en cache. -->
 <script>/* le fichier « manifest » (Android) n'est déclaré que sur téléphone ou tablette : sur ordinateur, strictement rien ne change, pas même l'icône « installer » du navigateur */
@@ -1861,7 +1861,7 @@ document.addEventListener('DOMContentLoaded',function(){ window.numFmtAll(); });
     </div>
   </div>
   </div>
-  <div class="logo-ver app-ver">Achille App — v13.00</div>
+  <div class="logo-ver app-ver">Achille App — v13.01</div>
 </aside>
 <div id="mob-bk" onclick="mobNav(false)"></div>
 <button class="sidebar-toggle" id="sidebar-toggle" onclick="toggleSidebar()" title="Réduire la barre latérale">‹</button>
@@ -3258,6 +3258,7 @@ table.es-t td.del button{border:none;background:none;color:var(--gris-2);cursor:
              Les anciens onglets Posts réseaux / Publiés (Meta) / Posts prêts sont fondus dedans — leurs boutons restent (masqués) pour la mécanique existante. -->
         <button class="comm-tab" id="comm-tab-pub" onclick="commSwitch('pub')">📣 Publications</button>
         <button class="comm-tab" id="comm-tab-mix" onclick="commSwitch('mix')">💡 Idées &amp; Posts à venir</button>
+        <button class="comm-tab" id="comm-tab-cal" onclick="commSwitch('cal')">📅 Calendrier</button><!-- v13.01 -->
         <button class="comm-tab" id="comm-tab-cour" onclick="commSwitch('courriers')">📬 Boîtage</button>
         <button class="comm-tab cx-hide" id="comm-tab-posts" onclick="commSwitch('posts')">📱 Posts réseaux</button>
         <button class="comm-tab cx-hide" id="comm-tab-meta" onclick="commSwitch('meta')">📊 Publiés (Meta)</button><!-- v11.62 -->
@@ -8941,6 +8942,7 @@ CABLE|1|Villa Nova|48.73478|2.46475`;
     perso:      {label:'Personnel',      icon:'🔒', cls:'et-perso'},
     autre:      {label:'Autre',          icon:'✏️', cls:'et-reunion'},   /* v12.20 */
     routine:    {label:'Routine',        icon:'🔁', cls:'et-routine'},   /* v12.46 : occurrences calculées (roPlanOcc), jamais enregistrées */
+    post:       {label:'Post à publier', icon:'📣', cls:'et-post'},      /* v13.01 : posts datés de Communication (cxCalPlanOcc), jamais enregistrés */
   };
 
   var planView   = 'week';   // 'week' | 'month'
@@ -9396,8 +9398,8 @@ CABLE|1|Villa Nova|48.73478|2.46475`;
       return (a.date+' '+(a.heure||'00:00')).localeCompare(b.date+' '+(b.heure||'00:00'));
     });
     if(!evs.length){ el.innerHTML='<div style="text-align:center;padding:40px;color:var(--gris-2);font-family:Jost,sans-serif;font-size:14px;">Aucun événement</div>'; return; }
-    var TYPE_COLORS = {visite:'#4CAF50',estimation:'var(--terra)',reunion:'#2196F3',notaire:'#9C27B0',relance:'var(--kaki)',perso:'#FF9800',autre:'#7a807b',routine:'#5d6b52'};
-    var TYPE_ICONS = {visite:'🏠',estimation:'📋',reunion:'👥',notaire:'⚖️',relance:'📞',perso:'🔒',autre:'✏️',routine:'🔁'};
+    var TYPE_COLORS = {visite:'#4CAF50',estimation:'var(--terra)',reunion:'#2196F3',notaire:'#9C27B0',relance:'var(--kaki)',perso:'#FF9800',autre:'#7a807b',routine:'#5d6b52',post:'#9a7426'};
+    var TYPE_ICONS = {visite:'🏠',estimation:'📋',reunion:'👥',notaire:'⚖️',relance:'📞',perso:'🔒',autre:'✏️',routine:'🔁',post:'📣'};
     var STAT_MAP = {
       'confirmee':  {label:'Confirmée',    cls:'stat-confirmee'},
       'a-confirmer':{label:'À confirmer',  cls:'stat-attente'},
@@ -15053,7 +15055,7 @@ window.downloadProspection=function(){var url=_prospBlobUrl();var a=document.cre
     try{ _it_boot(); }catch(e){}   /* v12.52 */
     var ov=document.getElementById('ach-login-overlay'); if(ov) ov.classList.add('ach-hidden');
     var ub=document.getElementById('ach-userbar'); if(ub) ub.style.display='none';
-    var verEl=document.querySelector('.logo-ver'); if(verEl) verEl.textContent='v13.00';
+    var verEl=document.querySelector('.logo-ver'); if(verEl) verEl.textContent='v13.01';
     flag('Synchronis\u00e9');
     // fin de l'init : on autorise la journalisation des actions
     setTimeout(function(){ installInterceptor._init=false; }, 1500);
@@ -29591,17 +29593,19 @@ details.cx-more{margin-top:8px;} details.cx-more>summary{font-size:11.5px;color:
   window.cxNetEdit=function(k,ta){ var rid=CX.rid, v=ta.value; clearTimeout(_saveT); _saveT=setTimeout(function(){ var p=prop(rid); var orig=p?(''+(p[k]||'')):''; if(v===orig) pdel(rid,'t_'+k); else pset(rid,(function(){ var o={}; o['t_'+k]=v; return o; })()); },600); };
   window.cxNetReset=function(k){ pdel(CX.rid,'t_'+k); cxRefresh(); };
   function progHtml(p, rid){
-    if(!isGerant()) return '';
     var s=pst(rid), v=s.prog||(p&&p.horaire||'').slice(0,16);
-    var o=(CX&&CX.kind==='cav')?cavById(CX.id):null, nk=netOf(p,o);
-    return '<div class="cx-prog" style="margin-top:10px">📅 Prévu le <input type="datetime-local" value="'+esc(v)+'" onchange="cxProg(this.value)">'+(p&&p.horaire&&!s.prog?'<span class="cx-lock">(horaire conseillé par Claude)</span>':'')+'</div>'
+    /* v13.01 : l'équipe voit la date prévue et la personne qui publie (lecture seule) */
+    if(!isGerant()) return s.prog?'<div class="cx-prog cx-prog-ro" style="margin-top:10px">📅 Prévu le <b>'+esc(fdt(s.prog))+'</b> — publié par <b>'+esc(calQui(calPubKey(s.pubpar)).nom)+'</b>'+(calPubKey(s.pubpar)===uKey()?'<span class="cx-lock">(vous : un rappel s’affichera ce jour-là)</span>':'')+'</div>':'';
+    var o=(CX&&CX.kind==='cav')?cavById(CX.id):null, nk=netOf(p,o), _pp=calPubKey(s.pubpar);
+    return '<div class="cx-prog" style="margin-top:10px">📅 Prévu le <input type="datetime-local" value="'+esc(v)+'" onchange="cxProg(this.value)">'+(p&&p.horaire&&!s.prog?'<span class="cx-lock">(horaire conseillé par Claude — choisissez une date pour l’inscrire au calendrier)</span>':'')+'</div>'
+      +'<div class="cx-prog" style="margin-top:8px">👤 Publié par <select class="cx-sel" id="cx-pubpar" onchange="cxPubPar(this.value)"><option value="">Laurent (moi)</option>'+redacteurs().map(function(r){ return '<option value="'+r.u+'"'+(r.u===_pp?' selected':'')+'>'+esc(r.full)+'</option>'; }).join('')+'</select><span class="cx-lock">('+(s.prog?'rappel le jour prévu, pour vous'+(_pp?' et pour '+esc(calQui(_pp).nom):''):'un rappel sera créé dès qu’une date est choisie')+')</span></div>'
       +'<div class="cx-prog" style="margin-top:8px">📲 Réseau principal <select class="cx-sel" onchange="cxNet(this.value)">'+ORDER.map(function(k){ return '<option value="'+k+'"'+(k===nk?' selected':'')+'>'+esc(NETS[k][0])+'</option>'; }).join('')+'</select><span class="cx-lock">(bouton « Ouvrir » et réseaux cochés à la publication)</span></div>';
   }
   window.cxNet=function(k){ if(!NETS[k]||!CX.rid) return; pset(CX.rid,{pubnet:k, pubnets:[k]}); cxRefresh(); if(window.toast) toast('📲 Réseau principal : '+NETS[k][0]); };
   /* v12.15 : une carte d'équipe sans fiche de Claude a quand même son studio (clé = la carte) */
   window.cxPseudo=function(id){ id=''+id; var o=cavById(id)||cavFor(id); if(!o) return null; var sg=o.sugg||{};
     return Object.assign({},sg,{id:''+(o.src||o.id), titre:o.titre||sg.titre||'', texte:o.texte||sg.texte||'', reseau:netOf(null,o), theme:o.theme||sg.theme||''}); };
-  window.cxProg=function(v){ pset(CX.rid,{prog:v||''}); if(v&&window.toast) toast('📅 Prévu le '+fdt(v)); };
+  window.cxProg=function(v){ pset(CX.rid,{prog:v||''}); if(window.toast) toast(v?('📅 Prévu le '+fdt(v)+' · rappel créé'):'📅 Date retirée'); };
   function netChips(cur,fn,arg){ return '<span class="cx-nets" title="Cochez tous les réseaux où le post est publié">'+ORDER.map(function(k){ var on=cur.indexOf(k)>=0; return '<label class="cx-netc'+(on?' on':'')+'" style="--nc:'+NETS[k][1]+'"><input type="checkbox"'+(on?' checked':'')+' onchange="'+fn+'('+(arg?'\''+esc(arg)+'\',':'')+'\''+k+'\',this)">'+NETS[k][0]+'</label>'; }).join('')+'</span>'; }
   function pubSel(p,o){ return netChips(selNets(p,o),'cxPubNetT',''); }
   /* v12.10 (Laurent) : bouton « 📣 Publié ▾ » qui déroule les réseaux du post à cocher, puis « Valider » */
@@ -30118,8 +30122,430 @@ details.cx-more{margin-top:8px;} details.cx-more>summary{font-size:11.5px;color:
   if(window.commInit){ var _ci=window.commInit; window.commInit=function(){ var keep=PUB.net; var x=_ci.apply(this,arguments); PUB.net=keep; try{ if(window._commTabCur==='pub') pubRender(); }catch(e){} return x; }; }
   window.addEventListener('storage', function(e){ if(!e||!e.key) return; if([CAV_K,ECART_K,PRET_K,AVIS_K,PUBM_K,RSP_K,RSM_K,REF_K].indexOf(e.key)<0) return; try{ if(window._commTabCur==='pub') pubRender(); if(CX.kind){ cxRefresh(); } cxBadges(); }catch(x){} });
   if(window.setRole){ var _sr=window.setRole; window.setRole=function(r,btn){ var x=_sr.apply(this,arguments); try{ if(CX.kind) cxRefresh(); else { var b=box(); if(b){ parkAsk(); b.innerHTML=emptyHtml(); mountAsk(); } } if(window._commTabCur==='pub') pubRender(); }catch(e){} return x; }; }
+
+  /* ═══════════ v13.01 — CALENDRIER DES POSTS + RAPPELS (demande de Laurent, 07/12/2026) ═══════════
+     « Un système de date des prochains posts à faire, les organiser à l'avance, avec un rappel à la date,
+       afin de ne jamais oublier ni passer à côté. »  Décisions de Laurent :
+       · le calendrier vit dans Communication (💡 Idées & Posts à venir) ET les posts datés se voient dans le Planning ;
+       · rappel DANS L'APP (moteur ach_rappels_v1 : tableau de bord, planning, pastille) — pour Laurent ET la personne
+         choisie sur le post (« Publié par ») ;
+       · alerte quand une semaine compte moins de 3 posts (datés + déjà publiés).
+     Rien de nouveau n'est stocké pour le calendrier : il se calcule à l'affichage à partir de ce qui existe
+     (ach_pret_v1[rid].prog = date prévue, + .pubpar = compte qui publie ; cartes ach_comm_avenir_v1 ; publications).
+     Dans le Planning, les posts sont des occurrences CALCULÉES (comme les routines) : jamais écrites dans ach_plan_events. */
+  var CAL_OBJ=3, CAL_NSEM=3, CAL_FOLD_K='achille_cxcal_fold';
+  var CAL={w0:null, t:null, memo:null, memoT:0, tout:false, net:'tous', q:''}, CAL_TRAY=4;   /* « à dater » : 4 posts visibles, le reste sur demande (la liste des validés peut être longue) */
+  function calPad(n){ return (n<10?'0':'')+n; }
+  function calIso(d){ return d.getFullYear()+'-'+calPad(d.getMonth()+1)+'-'+calPad(d.getDate()); }
+  function calD(s){ var m=(''+(s||'')).match(/^(\d{4})-(\d{2})-(\d{2})/); return m?new Date(+m[1],+m[2]-1,+m[3]):null; }
+  function calAdd(d,n){ var x=new Date(d.getFullYear(),d.getMonth(),d.getDate()); x.setDate(x.getDate()+n); return x; }
+  function calMon(d){ return calAdd(d,-((d.getDay()+6)%7)); }
+  function calToday(){ try{ if(window.achDayFR){ var t=achDayFR(); if(/^\d{4}-\d{2}-\d{2}$/.test(t)) return t; } }catch(e){} return calIso(new Date()); }
+  function calH(t){ var m=(''+(t||'')).match(/^(\d{1,2}):(\d{2})/); return m?((+m[1])+'h'+(m[2]==='00'?'':m[2])):''; }
+  function calJour(d,long){ try{ return d.toLocaleDateString('fr-FR', long?{weekday:'long',day:'numeric',month:'long'}:{day:'numeric',month:'short'}); }catch(e){ return calIso(d); } }
+  function calQui(k){ var R=window.ROLES||{}, d=R[k||'admin']||R.admin||{}; return {k:k||'admin', nom:(''+(d.name||k||'Laurent')).split(' ')[0]+((k==='collaborateur')?' Z.':''), ini:d.initials||'?'}; }
+  function calPubKey(v){ var R=window.ROLES||{}; return (v&&v!=='admin'&&R[v])?v:''; }   /* '' = Laurent */
+  function calRid(r){ return encodeURIComponent(''+r).replace(/'/g,'%27'); }
+  function calFolded(){ try{ return localStorage.getItem(CAL_FOLD_K)==='1'; }catch(e){ return false; } }
+
+  /* les posts À FAIRE : cartes de l'équipe non publiées (validées / idées) + suggestions de Claude déjà datées ; jamais les écartés.
+     sur = false quand la fiche du post n'est pas (encore) lisible : on ne touche alors à rien qui en dépende. */
+  function calPosts(){
+    var out=[], vu={}, P=lsObj(PRET_K), inc={};
+    cavList().forEach(function(o){ if(!o||!o.id) return; var rid=''+(o.src||o.id); if(vu[rid]) return; vu[rid]=1;
+      if(o.st==='publie') return;
+      var p=prop(rid), s=P[rid]||{};
+      out.push({rid:rid, kind:'cav', id:''+o.id, st:(o.st==='idee'?'idee':'valide'), titre:(''+(o.titre||(p&&p.titre)||'Post sans titre')).replace(/\s+/g,' ').trim(), net:netOf(p,o),
+        prog:(/^\d{4}-\d{2}-\d{2}/.test(''+(s.prog||''))?''+s.prog:''), hor:(p&&p.horaire)||'', par:calPubKey(s.pubpar), sur:!!(p||!o.src)});
+    });
+    Object.keys(P).forEach(function(rid){ var s=P[rid]; if(!s||!/^\d{4}-\d{2}-\d{2}/.test(''+(s.prog||''))||vu[rid]) return;
+      var p=prop(rid); if(!p){ inc[rid]=1; return; } if(ecartFor(rid)) return; vu[rid]=1;
+      out.push({rid:rid, kind:'sugg', id:rid, st:'sugg', titre:(''+(p.titre||'Post sans titre')).replace(/\s+/g,' ').trim(), net:netOf(p,null), prog:''+s.prog, hor:p.horaire||'', par:calPubKey(s.pubpar), sur:true}); });
+    out.inc=inc;
+    return out;
+  }
+  /* les publications DÉJÀ faites (toutes origines, comme l'onglet Publications) — une par jour et par texte, réseaux réunis */
+  function calPubs(){
+    if(CAL.memo && Date.now()-CAL.memoT<1500) return CAL.memo;
+    var out=[], vu={};
+    try{ pubItems('tous').forEach(function(x){ var d=(''+(x.d||'')).slice(0,10); if(!/^\d{4}-\d{2}-\d{2}$/.test(d)) return;
+      var ti=(''+(x.titre||x.txt||'Publication')).replace(/\s+/g,' ').trim(), k=d+'|'+txKey(x.txt||x.titre||ti);   /* même clé que l'onglet Publications : le texte d'abord */
+      if(vu[k]){ (x.nets||[]).forEach(function(n){ if(vu[k].nets.indexOf(n)<0) vu[k].nets.push(n); }); return; }
+      vu[k]={d:d, titre:ti.slice(0,120), nets:(x.nets||[]).slice(), cav:x.cav||'', src:x.src||''}; out.push(vu[k]); }); }catch(e){ window.achErr&&achErr(e); }
+    CAL.memo=out; CAL.memoT=Date.now();
+    return out;
+  }
+  function calCount(monIso, posts, pubs){ var a=monIso, b=calIso(calAdd(calD(monIso),6)), n=0;
+    posts.forEach(function(x){ var d=x.prog.slice(0,10); if(d&&d>=a&&d<=b) n++; });
+    pubs.forEach(function(x){ if(x.d>=a&&x.d<=b) n++; });
+    return n; }
+  window.cxCalCount=function(monIso){ return calCount(monIso, calPosts(), calPubs()); };
+
+  /* ── écriture : date prévue + personne qui publie (Laurent seul, comme toutes les décisions de Communication) ── */
+  function calSet(rid, date, time, par){
+    if(!isAdmin()){ cxDeny(); return false; }
+    rid=''+rid; var patch={};
+    if(date!==undefined) patch.prog=date?(date+'T'+(/^\d{2}:\d{2}$/.test(''+time)?time:'18:00')):'';
+    if(par!==undefined) patch.pubpar=calPubKey(par);
+    pset(rid, patch);
+    try{ if(CX.rid===rid) cxRefresh(); }catch(e){}
+    calTouch(true);
+    return true;
+  }
+  window.cxPubPar=function(v){ if(!CX.rid) return; if(!calSet(CX.rid, undefined, undefined, v)) return; if(window.toast) toast('👤 Publication confiée à '+calQui(calPubKey(v)).nom+(calPubKey(v)?' — elle sera rappelée le jour prévu, vous aussi':'')); };
+
+  /* ── RAPPELS : un par post daté et par personne concernée (identifiant fixe → tous les postes créent LE MÊME rappel) ── */
+  function calPret(){ return !!CAL.pret; }   /* jamais avant que le cloud soit lu : on fermerait des rappels à tort */
+  function calSyncRap(){
+    try{
+      if(!calPret() || uKey()==='public') return;
+      var raps; try{ raps=JSON.parse(localStorage.getItem('ach_rappels_v1')||'[]')||[]; }catch(e){ raps=[]; } if(!Array.isArray(raps)) return;
+      var ch=false, t=now(), auj=calToday(), posts=calPosts(), pubs=calPubs(), want={}, R=window.ROLES||{};
+      function trouve(id){ for(var i=0;i<raps.length;i++){ if(raps[i]&&raps[i].id===id) return raps[i]; } return null; }
+      posts.forEach(function(x){ if(!x.prog) return;
+        var cibles=['admin']; if(x.par&&R[x.par]) cibles.push(x.par);
+        cibles.forEach(function(u){ want['rap-post-'+x.rid+'-'+u]={x:x,u:u}; }); });
+      Object.keys(want).forEach(function(id){ var x=want[id].x, u=want[id].u, ex=trouve(id), d=x.prog.slice(0,10), h=calH(x.prog.slice(11,16)), autre=x.par?calQui(x.par).nom:'';
+        var label=(x.st==='valide'?'À publier':'À valider puis publier')+' : '+x.titre.slice(0,90)+' ('+NETS[x.net][0]+')';
+        var note=(h?'prévu à '+h:'');
+        if(u==='admin' && autre){ var rp=trouve('rap-post-'+x.rid+'-'+x.par);
+          note+=(note?' — ':'')+((rp&&rp.done&&rp.pd===x.prog)? autre+' indique l’avoir publié : à confirmer avec « 📣 Publié »' : 'publication confiée à '+autre); }
+        else if(u!=='admin'){ note+=(note?' — ':'')+'à publier par vos soins ; Laurent marquera le post « Publié »'; }
+        if(!ex){ raps.push({id:id, mod:'communication', refId:x.rid, label:label, date:d, note:note, done:0, created:t, updated:t, by:u, pd:x.prog, auto:'post'}); ch=true; return; }
+        var m=false;
+        if(ex.pd!==x.prog){ ex.pd=x.prog; ex.date=d; if(ex.done){ ex.done=0; delete ex.doneAt; } m=true; }   /* la date du post a changé : le rappel suit (et se rouvre) */
+        if(!ex.done && x.sur && (ex.label!==label || ex.note!==note)){ ex.label=label; ex.note=note; m=true; }
+        if(m){ ex.updated=t; ch=true; }
+      });
+      /* post publié, date retirée, post écarté ou supprimé → le rappel se solde tout seul */
+      raps.forEach(function(r){ if(!r||r.auto!=='post'||r.done||want[r.id]) return; if(posts.inc[''+r.refId]) return; r.done=1; r.doneAt=t; r.updated=t; ch=true; });
+      /* semaine trop légère : rappel pour Laurent à partir du jeudi qui précède, soldé dès que la semaine a ses 3 posts (ou qu'elle est passée) */
+      var m0=calMon(calD(auj));
+      [0,1].forEach(function(k){ var mon=calAdd(m0,7*k), monIso=calIso(mon), id='rap-postsem-'+monIso, ex=trouve(id), n=calCount(monIso,posts,pubs), jeu=calIso(calAdd(mon,-4));
+        if(auj<jeu) return;
+        if(n<CAL_OBJ){ var label='Semaine du '+calJour(mon)+' : '+n+' post'+(n>1?'s':'')+' sur '+CAL_OBJ+' — à organiser';
+          if(!ex){ raps.push({id:id, mod:'communication', refId:'sem:'+monIso, label:label, date:auj, note:'objectif : '+CAL_OBJ+' publications par semaine', done:0, created:t, updated:t, by:'admin', auto:'postsem'}); ch=true; }
+          else if(!ex.done && ex.label!==label){ ex.label=label; ex.updated=t; ch=true; } }
+        else if(ex && !ex.done){ ex.done=1; ex.doneAt=t; ex.updated=t; ch=true; }
+      });
+      raps.forEach(function(r){ if(!r||r.auto!=='postsem'||r.done) return; var mm=(''+r.id).match(/^rap-postsem-(\d{4}-\d{2}-\d{2})$/); if(mm && calIso(calAdd(calD(mm[1]),6))<auj){ r.done=1; r.doneAt=t; r.updated=t; ch=true; } });
+      if(ch){ localStorage.setItem('ach_rappels_v1', JSON.stringify(raps)); try{ if(window.rapRefreshAll) rapRefreshAll(); }catch(e){} }
+    }catch(e){ window.achErr&&achErr(e); }
+  }
+  window.cxCalSyncRap=calSyncRap;
+  /* « supprimer » un rappel automatique de post = le marquer fait (sinon il reviendrait au passage suivant : « je supprime, il revient ») */
+  if(window.rapDelete){ var _rdC=window.rapDelete; window.rapDelete=function(id){ if(/^rap-post(?:sem)?-/.test(''+id)){ try{ window.rapDone(id); }catch(e){} return true; } return _rdC.apply(this,arguments); }; }
+
+  /* ── PLANNING : les posts datés, calculés à l'affichage (jamais enregistrés), pour Laurent et la personne qui publie ── */
+  window.cxCalPlanOcc=function(from,to){
+    var out=[]; try{ var auj=calToday();
+      calPosts().forEach(function(x){ if(!x.prog) return; var d=x.prog.slice(0,10); if(d<from||d>to) return;
+        var t0=/^\d{2}:\d{2}/.test(x.prog.slice(11,16))?x.prog.slice(11,16):'18:00', mn=Math.min(23*60+59,(+t0.slice(0,2))*60+(+t0.slice(3,5))+30), t1=calPad(Math.floor(mn/60))+':'+calPad(mn%60);
+        var users=['admin']; if(x.par) users.push(x.par);
+        out.push({id:'cp:'+calRid(x.rid), type:'post', post:1, title:'À publier · '+NETS[x.net][0]+' — '+x.titre, objet:x.titre, date:d, allDay:false, timeStart:t0, timeEnd:t1, heure:t0, heureFin:t1,
+          users:users, notes:'', adresse:'', visiteur:'', proprio:'', createdBy:'admin', _cls:' et-cp'+(d<auj?' cp-late':'')}); });
+    }catch(e){ window.achErr&&achErr(e); }
+    return out;
+  };
+  (function(){ var _ro=window.roPlanOcc; window.roPlanOcc=function(a,b){ var r=[]; try{ if(_ro) r=_ro.apply(this,arguments)||[]; }catch(e){ window.achErr&&achErr(e); } return r.concat(window.cxCalPlanOcc(a,b)); }; })();
+  if(window.planEditEvent){ var _peC=window.planEditEvent; window.planEditEvent=function(id){ var m=(''+id).match(/^cp:(.+)$/); if(m){ calGo(decodeURIComponent(m[1])); return; } return _peC.apply(this,arguments); }; }
+  if(window.rapGo){ var _rgC=window.rapGo; window.rapGo=function(mod,refId){ if(mod==='communication' && refId){ calGo(''+refId); return; } return _rgC.apply(this,arguments); }; }
+  /* ouvrir Communication sur un post (ou sur une semaine du calendrier) depuis un rappel ou le Planning */
+  function calGo(ref){
+    try{ var el=document.querySelector('.nav-item[onclick*="\'communication\'"]'); if(window.navTo) navTo('communication', el); }catch(e){}
+    setTimeout(function(){ try{
+      var ms=(''+ref).match(/^sem:(\d{4}-\d{2}-\d{2})$/);
+      commSwitch(ms?'cal':'mix');
+      if(ms){ CAL.w0=calD(ms[1]); try{ localStorage.removeItem(CAL_FOLD_K); }catch(e){} calRender(); var c=document.getElementById('cxc'); if(c&&c.scrollIntoView) c.scrollIntoView({block:'start'}); return; }
+      var x=calPosts().filter(function(p){ return p.rid===''+ref; })[0];
+      if(x){ cxOpen(x.kind==='cav'?'cav':'sugg', x.id); return; }
+      var o=cavFor(''+ref); if(o) cxOpen('cav', o.id);
+    }catch(e){ window.achErr&&achErr(e); } }, 200);
+  }
+  window.cxCalGo=calGo;
+
+  /* ── AFFICHAGE du calendrier (bandeau en tête de « Idées & Posts à venir ») ── */
+  function calChip(x, auj){
+    var d=x.prog.slice(0,10), late=(d&&d<auj), q=x.par?calQui(x.par):null, N=NETS[x.net];
+    return '<div class="cxc-chip st-'+x.st+(late?' late':'')+'"'+(isAdmin()?' draggable="true" ondragstart="cxCalDrag(event,\''+calRid(x.rid)+'\')" ondragend="cxCalDragEnd()"':'')+' style="--nc:'+N[1]+'" onclick="event.stopPropagation();cxCalPost(\''+calRid(x.rid)+'\')" title="'+esc(N[0]+' — '+x.titre+(x.prog?' — prévu '+fdt(x.prog):'')+(x.st==='valide'?'':' — pas encore validé')+(q?' — publié par '+q.nom:''))+'">'
+      +'<i></i>'+(x.prog?'<b>'+esc(calH(x.prog.slice(11,16)))+'</b>':'')+'<span>'+esc(x.titre)+'</span>'+(q?'<em>'+esc(q.ini)+'</em>':'')+'</div>';
+  }
+  function calPubChip(x){ var N=NETS[x.nets[0]]||['Publication','#7a7570'];
+    return '<div class="cxc-chip st-pub" style="--nc:'+N[1]+'" onclick="event.stopPropagation();cxCalPub(\''+esc(x.cav)+'\')" title="'+esc('Publié'+(x.nets.length?' sur '+netsTxt(x.nets):'')+' — '+x.titre)+'"><i></i><b>✓</b><span>'+esc(x.titre)+'</span></div>'; }
+  /* Retouche de Laurent (07/12, sur la maquette) : le calendrier vit dans SON onglet « 📅 Calendrier », sur le modèle de « Publications » —
+     la liste « À venir » en haut (#cxa), la grille des semaines en dessous (#cxc). « Idées & Posts à venir » ne garde qu'une ligne de résumé (#cxr). */
+  function calSetup(){
+    var body=document.querySelector('#page-communication .comm-body'); if(!body) return false;
+    if(!document.getElementById('comm-panel-cal')){ var p=document.createElement('div'); p.className='comm-panel'; p.id='comm-panel-cal'; p.innerHTML='<div class="cxa" id="cxa"></div><div class="cxc" id="cxc"></div>'; body.appendChild(p); }
+    var mix=document.getElementById('comm-panel-mix'), wrap=mix&&mix.querySelector('.cx-wrap');
+    if(mix&&wrap&&!document.getElementById('cxr')){ var r=document.createElement('div'); r.id='cxr'; r.className='cxr'; mix.insertBefore(r, wrap); }
+    return true;
+  }
+  /* la liste « À venir » : tous les posts datés, du plus proche au plus lointain (les retards en tête), filtres par réseau comme dans Publications */
+  function calListe(posts, auj){
+    var a=document.getElementById('cxa'); if(!a) return;
+    var q=CAL.q, adm=isAdmin();
+    var L=posts.filter(function(x){ return x.prog && (!q || (x.titre+' '+NETS[x.net][0]).toLowerCase().indexOf(q)>=0); }).sort(function(x,y){ return x.prog.localeCompare(y.prog); });
+    var nb={tous:L.length}; ORDER.forEach(function(k){ nb[k]=L.filter(function(x){ return x.net===k; }).length; });
+    var F=(CAL.net==='tous')?L:L.filter(function(x){ return x.net===CAL.net; });
+    var h='<div class="cxa-hd"><span class="cxa-tt">À venir</span><div class="cxa-chips"><button class="cxa-chip'+(CAL.net==='tous'?' on':'')+'" onclick="cxCalNet(\'tous\')">Tous <b>'+nb.tous+'</b></button>'
+      +ORDER.map(function(k){ return '<button class="cxa-chip'+(CAL.net===k?' on':'')+'" onclick="cxCalNet(\''+k+'\')"><i style="background:'+NETS[k][1]+'"></i>'+NETS[k][0]+' <b>'+nb[k]+'</b></button>'; }).join('')+'</div></div>'
+      +'<div class="cxa-row cxa-head"><span>Date</span><span>Heure</span><span>Réseau</span><span>Post</span><span>Publié par</span><span>État</span><span></span></div>';
+    h+=F.length?F.map(function(x){ var d=x.prog.slice(0,10), late=d<auj, N=NETS[x.net], r=calRid(x.rid);
+      return '<div class="cxa-row'+(late?' late':'')+'" onclick="cxCalVoir(\''+r+'\')" title="Ouvrir le post"><span class="cxa-d">'+esc(calJour(calD(d),true))+'</span><span class="cxa-h">'+esc(calH(x.prog.slice(11,16)))+'</span>'
+        +'<span class="cxa-net"><i style="background:'+N[1]+'"></i>'+esc(N[0])+'</span><span class="cxa-ti">'+esc(x.titre)+'</span><span class="cxa-par">'+esc(calQui(x.par).nom)+'</span>'
+        +'<span class="cxa-et '+(late?'et-late':(x.st==='valide'?'et-val':'et-idee'))+'">'+(late?'⚠ En retard':(x.st==='valide'?'✅ Validé':'💡 Idée à valider'))+'</span>'
+        +(adm?'<button class="cxa-mod" onclick="event.stopPropagation();cxCalPost(\''+r+'\')">Modifier</button>':'<span></span>')+'</div>'; }).join('')
+      :'<div class="cxa-vide">'+(L.length?'Aucun post daté sur '+esc(NETS[CAL.net][0])+'.':(q?'Aucun post daté ne correspond à la recherche.':'Aucun post daté pour l’instant'+(adm?' : choisissez un post dans « Validés, à dater » ci-dessous.':'.')))+'</div>';
+    a.innerHTML=h;
+    try{ var cnt=document.getElementById('comm-count'); if(cnt&&window._commTabCur==='cal'){ var ns=posts.filter(function(x){ return !x.prog&&x.st==='valide'; }).length; cnt.textContent=L.length+' post'+(L.length>1?'s':'')+' daté'+(L.length>1?'s':'')+' · '+ns+' à dater'; } }catch(e){}
+  }
+  window.cxCalNet=function(k){ CAL.net=(k==='tous'||NETS[k])?k:'tous'; calListe(calPosts(), calToday()); };
+  function calRender(){
+    if(!calSetup()) return;
+    var c=document.getElementById('cxc');
+    var auj=calToday(), m0=calMon(calD(auj)); if(!CAL.w0) CAL.w0=m0;
+    var posts=calPosts(), pubs=calPubs(), adm=isAdmin(), fold=calFolded();
+    var parJour={}, sans=[], retard=[];
+    posts.forEach(function(x){ var d=x.prog.slice(0,10); if(!d){ if(x.st==='valide') sans.push(x); return; } (parJour[d]=parJour[d]||{p:[],u:[]}).p.push(x); if(d<auj) retard.push(x); });
+    pubs.forEach(function(x){ (parJour[x.d]=parJour[x.d]||{p:[],u:[]}).u.push(x); });
+    Object.keys(parJour).forEach(function(d){ parJour[d].p.sort(function(a,b){ return a.prog.localeCompare(b.prog); }); });
+    retard.sort(function(a,b){ return a.prog.localeCompare(b.prog); });
+    function etat(mon){ var iso=calIso(mon), n=calCount(iso,posts,pubs), k=Math.round((mon-m0)/6048e5); return {n:n, k:k, alerte:(k===0||k===1)&&n<CAL_OBJ}; }
+    var e0=etat(m0), e1=etat(calAdd(m0,7));
+    var pills='<span class="cxc-pill'+(e0.alerte?' al':' ok')+'">Cette semaine : <b>'+e0.n+' / '+CAL_OBJ+'</b></span><span class="cxc-pill'+(e1.alerte?' al':' ok')+'">Semaine prochaine : <b>'+e1.n+' / '+CAL_OBJ+'</b></span>'
+      +(retard.length?'<span class="cxc-pill late">⚠ '+retard.length+' en retard</span>':'')+(sans.length?'<span class="cxc-pill">📌 '+sans.length+' à dater</span>':'');
+    var h='<div class="cxc-hd"><span class="cxc-tt">📅 Calendrier des posts</span>'
+      +'<span class="cxc-sum">'+pills+'</span>'
+      +'<span class="cxc-nav"'+(fold?' style="display:none"':'')+'><button onclick="cxCalNav(-1)" title="Semaine précédente">‹</button><button onclick="cxCalNav(0)">Aujourd’hui</button><button onclick="cxCalNav(1)" title="Semaine suivante">›</button></span>'
+      +'<button class="cxc-fold" onclick="cxCalFold()">'+(fold?'▸ Afficher':'▾ Réduire')+'</button></div>';
+    if(!fold){
+      h+='<div class="cxc-grid"><div class="cxc-row cxc-head"><div class="cxc-wl"></div>'+['lun.','mar.','mer.','jeu.','ven.','sam.','dim.'].map(function(j){ return '<div class="cxc-dh">'+j+'</div>'; }).join('')+'</div>';
+      for(var w=0;w<CAL_NSEM;w++){ var mon=calAdd(CAL.w0,7*w), E=etat(mon), manque=CAL_OBJ-E.n, nb=0;
+        h+='<div class="cxc-row'+(E.k===0?' cur':'')+(E.k<0?' passe':'')+'"><div class="cxc-wl"><span class="cxc-wt">Sem. du '+esc(calJour(mon))+'</span><span class="cxc-wn'+(E.alerte?' al':(E.n>=CAL_OBJ?' ok':''))+'">'+E.n+' / '+CAL_OBJ+'</span>'
+          +(E.alerte?'<span class="cxc-wa">⚠ il manque '+manque+' post'+(manque>1?'s':'')+'</span>':'')+'</div>';
+        for(var j=0;j<7;j++){ var dd=calAdd(mon,j), iso=calIso(dd), J=parJour[iso]||{p:[],u:[]}; nb+=J.p.length+J.u.length;
+          h+='<div class="cxc-day'+(iso===auj?' auj':'')+(iso<auj?' hier':'')+(j>4?' we':'')+((J.p.length+J.u.length)?'':' vide')+'" data-d="'+iso+'"'+(adm?' ondragover="cxCalOver(event)" ondragleave="this.classList.remove(\'drop\')" ondrop="cxCalDrop(event,\''+iso+'\')" onclick="cxCalDay(\''+iso+'\')"':'')+'>'
+            +'<span class="cxc-dn"><span class="cxc-dl">'+esc(calJour(dd,true))+'</span><span class="cxc-ds">'+dd.getDate()+(dd.getDate()===1||(w===0&&j===0)?' '+esc(dd.toLocaleDateString('fr-FR',{month:'short'})):'')+'</span>'+(iso===auj?'<span class="cxc-auj">aujourd’hui</span>':'')+'</span>'
+            +J.u.map(calPubChip).join('')+J.p.map(function(x){ return calChip(x,auj); }).join('')+'</div>'; }
+        if(!nb) h+='<div class="cxc-rien">Aucun post daté cette semaine</div>';
+        h+='</div>'; }
+      h+='</div>';
+      if(retard.length) h+='<div class="cxc-tray late"><span class="cxc-tl">⚠ En retard — à publier ou à redater</span>'+retard.map(function(x){ return calChip(x,auj); }).join('')+'</div>';
+      var vus=CAL.tout?sans:sans.slice(0,CAL_TRAY);
+      h+='<div class="cxc-tray"><span class="cxc-tl">📌 Validés, à dater'+(sans.length>1?' ('+sans.length+')':'')+'</span>'+(sans.length?vus.map(function(x){ return calChip(x,auj); }).join(''):'<span class="cxc-none">Tous les posts validés ont une date.</span>')
+        +(sans.length>CAL_TRAY?'<button class="cxc-plus" onclick="cxCalTout()">'+(CAL.tout?'▴ Réduire la liste':'＋ '+(sans.length-CAL_TRAY)+' autre'+(sans.length-CAL_TRAY>1?'s':''))+'</button>':'')
+        +(adm&&sans.length&&!CAL.tout?'<span class="cxc-hint">glissez un post sur un jour, ou cliquez dessus</span>':'')
+        +(adm&&posts.some(function(x){ return !x.prog; })?'<button class="cxc-add" onclick="cxCalDay(\''+auj+'\')">＋ Dater un post</button>':'')+'</div>';
+    }
+    c.innerHTML=h;
+    var res=document.getElementById('cxr'); if(res) res.innerHTML='<span class="cxr-l">📅 Calendrier</span>'+pills+'<button class="cxr-go" onclick="commSwitch(\'cal\')">Ouvrir le calendrier →</button>';
+    calListe(posts, auj);
+  }
+  window.cxCalRender=calRender;
+  window.cxCalNav=function(n){ var m0=calMon(calD(calToday())); CAL.w0=n?calAdd(CAL.w0||m0,7*n):m0; calRender(); };
+  window.cxCalTout=function(){ CAL.tout=!CAL.tout; calRender(); };
+  window.cxCalFold=function(){ try{ if(calFolded()) localStorage.removeItem(CAL_FOLD_K); else localStorage.setItem(CAL_FOLD_K,'1'); }catch(e){} calRender(); };
+  window.cxCalPub=function(cav){ if(cav && cavById(cav)){ try{ commSwitch('mix'); }catch(e){} cxOpen('cav', cav); } else { try{ commSwitch('pub'); }catch(e){} } };
+  window.cxCalDrag=function(ev,r){ try{ ev.dataTransfer.setData('text/plain', r); ev.dataTransfer.effectAllowed='move'; }catch(e){} CAL.drag=decodeURIComponent(r); };
+  window.cxCalDragEnd=function(){ setTimeout(function(){ CAL.drag=null; },60); try{ [].forEach.call(document.querySelectorAll('.cxc-day.drop'),function(e){ e.classList.remove('drop'); }); }catch(e){} };
+  window.cxCalOver=function(ev){ if(!CAL.drag) return; ev.preventDefault(); try{ ev.currentTarget.classList.add('drop'); }catch(e){} };
+  window.cxCalDrop=function(ev,iso){ ev.preventDefault(); try{ ev.currentTarget.classList.remove('drop'); }catch(e){} var rid=CAL.drag; CAL.drag=null; if(!rid) return;
+    var x=calPosts().filter(function(p){ return p.rid===rid; })[0]; if(!x) return;
+    var tm=x.prog.slice(11,16)||(''+x.hor).slice(11,16)||'18:00';
+    if(calSet(rid, iso, tm) && window.toast) toast('📅 '+x.titre.slice(0,40)+' — prévu le '+fdt(iso+'T'+tm)+' · rappel créé'); };
+  /* fenêtre « dater un post » : date, heure, personne qui publie */
+  function calModal(){ var m=document.getElementById('modal-cxcal'); if(m) return m;
+    m=document.createElement('div'); m.className='modal-overlay'; m.id='modal-cxcal';
+    m.innerHTML='<div class="modal cxc-m" style="width:460px;"><button class="modal-close" onclick="closeModal(\'modal-cxcal\')">x</button><div class="modal-title">📅 Dater un post</div><div id="cxc-m-body"></div></div>';
+    document.body.appendChild(m); return m; }
+  function calOpen(rid, iso){
+    if(!isAdmin()) return;
+    var posts=calPosts(), x=rid?posts.filter(function(p){ return p.rid===rid; })[0]:null, cand=posts.filter(function(p){ return !p.prog; });
+    if(rid&&!x) return;
+    if(!rid&&!cand.length){ if(window.toast) toast('Aucun post à dater : validez d’abord une idée (✅), elle apparaîtra dans « Validés, à dater »'); return; }
+    calModal();
+    var src=x||cand[0], d=(x&&x.prog.slice(0,10))||iso||calToday(), tm=(x&&x.prog.slice(11,16))||(''+src.hor).slice(11,16)||'18:00';
+    var h='';
+    if(x) h+='<div class="cxc-m-tt"><i style="background:'+NETS[x.net][1]+'"></i>'+esc(NETS[x.net][0])+' — '+esc(x.titre)+'</div>';
+    else h+='<div class="form-group"><label class="form-label">Post</label><select class="form-input" id="cxc-m-rid">'+cand.map(function(p){ return '<option value="'+esc(p.rid)+'">'+esc((p.st==='valide'?'✅ ':'💡 ')+NETS[p.net][0]+' — '+p.titre.slice(0,70))+'</option>'; }).join('')+'</select></div>';
+    h+='<div class="cxc-m-2"><div class="form-group"><label class="form-label">Date</label><input class="form-input" type="date" id="cxc-m-d" value="'+esc(d)+'"></div>'
+      +'<div class="form-group"><label class="form-label">Heure</label><input class="form-input" type="time" id="cxc-m-t" value="'+esc(tm)+'"></div></div>'
+      +'<div class="form-group"><label class="form-label">Publié par</label><select class="form-input" id="cxc-m-p"><option value="">Laurent (moi)</option>'+redacteurs().map(function(r){ return '<option value="'+r.u+'"'+((x&&x.par===r.u)?' selected':'')+'>'+esc(r.full)+'</option>'; }).join('')+'</select>'
+      +'<div class="cxc-m-note">Le jour prévu, un rappel s’affiche pour vous'+' et pour la personne choisie, jusqu’à ce que le post soit marqué « 📣 Publié ».</div></div>'
+      +'<div class="modal-actions">'
+      +(x?'<button class="btn btn-outline" onclick="cxCalVoir(\''+calRid(x.rid)+'\')">Ouvrir le post</button>':'')
+      +(x&&x.prog?'<button class="btn btn-outline" onclick="cxCalSans(\''+calRid(x.rid)+'\')">Retirer la date</button>':'')
+      +'<button class="btn btn-terra" onclick="cxCalOk(\''+(x?calRid(x.rid):'')+'\')">Enregistrer</button></div>';
+    document.getElementById('cxc-m-body').innerHTML=h;
+    openModal('modal-cxcal');
+  }
+  window.cxCalPost=function(r){ var rid=decodeURIComponent(r); if(!isAdmin()){ window.cxCalVoir(r); return; } calOpen(rid); };
+  window.cxCalDay=function(iso){ calOpen('', iso); };
+  window.cxCalVoir=function(r){ var rid=decodeURIComponent(r), x=calPosts().filter(function(p){ return p.rid===rid; })[0]; try{ closeModal('modal-cxcal'); }catch(e){} if(x){ try{ commSwitch('mix'); }catch(e){} cxOpen(x.kind==='cav'?'cav':'sugg', x.id); } };
+  window.cxCalSans=function(r){ var rid=decodeURIComponent(r); if(calSet(rid,'')){ closeModal('modal-cxcal'); if(window.toast) toast('📅 Date retirée — le post revient dans « Validés, à dater »'); } };
+  window.cxCalOk=function(r){ var rid=r?decodeURIComponent(r):((document.getElementById('cxc-m-rid')||{}).value||''); if(!rid) return;
+    var d=(document.getElementById('cxc-m-d')||{}).value||'', tm=(document.getElementById('cxc-m-t')||{}).value||'18:00', p=(document.getElementById('cxc-m-p')||{}).value||'';
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(d)){ if(window.toast) toast('Choisissez une date'); return; }
+    if(calSet(rid, d, tm, p)){ closeModal('modal-cxcal'); if(window.toast) toast('📅 Prévu le '+fdt(d+'T'+tm)+(p?' — publié par '+calQui(p).nom:'')+' · rappel créé'); } };
+
+  /* ── tout garder à jour : après chaque décision, date, publication, synchro ── */
+  function calTouch(vite){ clearTimeout(CAL.t); CAL.t=setTimeout(function(){ CAL.memo=null; calSyncRap(); try{ calRender(); }catch(e){ window.achErr&&achErr(e); }
+      try{ var p=document.getElementById('page-planning'); if(p&&p.classList.contains('active')&&window.planRender) planRender(); }catch(e){} }, vite?30:280); }
+  window.cxCalTouch=calTouch;
+  ['cxProg','cavPublie','cavStatut','cavDel','cxUnpub','cxAct','idjEcartRestore','cavRender','cxPubEdSave'].forEach(function(n){ var f=window[n]; if(typeof f!=='function') return;
+    window[n]=function(){ var r=f.apply(this,arguments); calTouch(); return r; }; });
+  if(window.commSwitch){ var _csC=window.commSwitch; window.commSwitch=function(tab){
+    calSetup(); var tc=document.getElementById('comm-tab-cal'), pc=document.getElementById('comm-panel-cal');
+    if(tab==='cal'){   /* notre onglet : on éteint tous les autres (onglets et panneaux), sans toucher à leur mécanique */
+      ['comm-tab-pub','comm-tab-mix','comm-tab-cour','comm-tab-posts','comm-tab-meta','comm-tab-pret'].forEach(function(i){ var e=document.getElementById(i); if(e) e.classList.remove('active'); });
+      ['comm-panel-pub','comm-panel-mix','comm-panel-courriers','comm-panel-posts','comm-panel-meta','comm-panel-pret'].forEach(function(i){ var e=document.getElementById(i); if(e) e.classList.remove('active'); });
+      if(tc) tc.classList.add('active'); if(pc) pc.classList.add('active');
+      window._commTabCur='cal'; CAL.memo=null; calSyncRap(); try{ calRender(); }catch(e){ window.achErr&&achErr(e); }
+      return;
+    }
+    if(tc) tc.classList.remove('active'); if(pc) pc.classList.remove('active');
+    var r=_csC.apply(this,arguments); if(tab==='mix'||tab==='pret') calTouch(true); return r;
+  }; }
+  /* dans l'onglet Calendrier : la recherche filtre la liste « À venir » ; « ＋ Ajouter » = dater un post */
+  if(window.commSearch){ var _cqC=window.commSearch; window.commSearch=function(v){ var r=_cqC.apply(this,arguments); CAL.q=(''+(v||'')).trim().toLowerCase(); try{ if(window._commTabCur==='cal') calListe(calPosts(), calToday()); }catch(e){} return r; }; }
+  if(window.commAdd){ var _caC=window.commAdd; window.commAdd=function(){ if(window._commTabCur==='cal'){ if(!isAdmin()){ cxDeny(); return; } calOpen('', calToday()); return; } return _caC.apply(this,arguments); }; }
+  if(window.setRole){ var _srC=window.setRole; window.setRole=function(){ var r=_srC.apply(this,arguments); calTouch(true); return r; }; }
+  window.addEventListener('storage', function(e){ if(e&&e.key&&[CAV_K,ECART_K,PRET_K,PUBM_K,RSP_K].indexOf(e.key)>=0) calTouch(); });
+  (function att(n){ if(window.ACH_PULLED || (!window.ACH_REAL&&n>3) || n>90){ CAL.pret=true; calTouch(); return; } setTimeout(function(){ att(n+1); },1000); })(0);   /* 1er passage dès que le cloud est lu (ou mode sans connexion constaté) */
+  if(window.navTo){ var _nvC=window.navTo; window.navTo=function(id){ var r=_nvC.apply(this,arguments); if(id==='dashboard'||id==='planning'||id==='communication') calTouch(); return r; }; }
+  setInterval(function(){ try{ if(!document.hidden) calSyncRap(); }catch(e){} }, 30*60*1000);   /* un onglet resté ouvert passe au jour suivant */
 })();
 </script>
+<style>
+/* ══ v13.01 : CALENDRIER DES POSTS (Communication) + posts datés dans le Planning ══ */
+.cxc{max-width:1500px;margin:0 auto 16px;background:#fff;border:1px solid var(--border);border-radius:14px;box-shadow:0 2px 12px rgba(0,0,0,.04);font-family:'Jost',sans-serif;overflow:hidden;}
+.cxc-hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;}
+.cxc-tt{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:600;color:var(--terra);white-space:nowrap;}
+.cxc-sum{display:flex;gap:6px;flex-wrap:wrap;flex:1;min-width:0;}
+.cxc-pill{font-size:11.5px;padding:3px 10px;border-radius:20px;border:1px solid var(--border);color:var(--gris);white-space:nowrap;background:#fff;}
+.cxc-pill.ok{border-color:#b9d2c0;color:#2e6e50;background:#f1f7f2;}
+.cxc-pill.al{border-color:#e3b9a8;color:#a03222;background:#fbf0ec;font-weight:600;}
+.cxc-pill.late{border-color:#a03222;color:#fff;background:#a03222;font-weight:600;}
+.cxc-nav{display:inline-flex;gap:4px;}
+.cxc-nav button,.cxc-fold{border:1px solid var(--border);background:#fff;color:var(--gris);border-radius:8px;font-family:'Jost',sans-serif;font-size:12px;padding:4px 10px;cursor:pointer;white-space:nowrap;}
+.cxc-nav button:hover,.cxc-fold:hover{border-color:var(--terra);color:var(--terra);}
+.cxc-grid{border-top:1px solid var(--border);}
+.cxc-row{display:grid;grid-template-columns:138px repeat(7,minmax(0,1fr));border-bottom:1px solid #f0ebe3;}
+.cxc-row:last-child{border-bottom:none;}
+.cxc-head .cxc-dh{font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--gris-2);font-weight:600;padding:5px 8px;border-left:1px solid #f0ebe3;}
+.cxc-wl{padding:8px 10px;display:flex;flex-direction:column;gap:4px;align-items:flex-start;background:#faf7f2;min-width:0;}
+.cxc-head .cxc-wl{background:#fff;padding:0;}
+.cxc-wt{font-size:11.5px;font-weight:600;color:var(--noir);}
+.cxc-row.cur .cxc-wt{color:var(--terra);}
+.cxc-wn{font-size:11px;padding:1px 8px;border-radius:10px;background:#ece7df;color:var(--gris);white-space:nowrap;}
+.cxc-wn.ok{background:#e3f0e6;color:#2e6e50;font-weight:600;} .cxc-wn.al{background:#f6dfd6;color:#a03222;font-weight:600;}
+.cxc-wa{font-size:10.5px;color:#a03222;font-weight:600;line-height:1.25;}
+.cxc-day{min-height:68px;padding:4px 5px 6px;border-left:1px solid #f0ebe3;display:flex;flex-direction:column;gap:3px;min-width:0;}
+.cxc-day.we{background:#fcfaf7;} .cxc-day.hier{background:#f8f6f2;}
+.cxc-day.auj{background:#fbf3ee;box-shadow:inset 0 2px 0 var(--terra);}
+.cxc-day.drop{outline:2px dashed var(--terra);outline-offset:-3px;background:#fbf3ee;}
+body:not(.cx-lecture) .cxc-day{cursor:pointer;}
+body:not(.cx-lecture) .cxc-day:hover{background:#fdf8f4;}
+.cxc-dn{font-size:11px;color:var(--gris-2);display:flex;gap:6px;align-items:baseline;flex-wrap:wrap;}
+.cxc-dl{display:none;}
+.cxc-auj{font-size:9px;color:var(--terra);font-weight:600;text-transform:uppercase;letter-spacing:.06em;}
+.cxc-chip{display:flex;align-items:center;gap:5px;min-width:0;font-size:11px;line-height:1.25;padding:3px 6px;border-radius:6px;border:1px solid var(--border);border-left:3px solid var(--nc,#7a7570);background:#fff;color:var(--noir);cursor:pointer;box-sizing:border-box;}
+.cxc-chip:hover{box-shadow:0 1px 5px rgba(0,0,0,.12);}
+.cxc-chip i{width:7px;height:7px;border-radius:50%;background:var(--nc,#7a7570);flex:none;}
+.cxc-chip b{font-weight:600;flex:none;}
+.cxc-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0;}
+.cxc-chip em{font-style:normal;font-size:9px;font-weight:700;background:var(--noir,#1a1a18);color:#fff;border-radius:8px;padding:1px 5px;flex:none;}
+.cxc-chip.st-idee,.cxc-chip.st-sugg{border-style:dashed;border-left-style:solid;color:var(--gris);font-style:italic;}
+.cxc-chip.st-pub{background:#f4f1ec;color:var(--gris-2);border-color:#e9e3d9;border-left-color:var(--nc,#7a7570);}
+.cxc-chip.st-pub b{color:#2e6e50;}
+.cxc-chip.late{border-color:#a03222;background:#fbf0ec;}
+.cxc-chip[draggable="true"]{cursor:grab;}
+.cxc-rien{display:none;}
+.cxc-tray{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 14px;border-top:1px solid #f0ebe3;}
+.cxc-tray.late{background:#fbf0ec;}
+.cxc-tray .cxc-chip{max-width:270px;}
+.cxc-tl{font-size:11px;font-weight:600;color:var(--gris);white-space:nowrap;}
+.cxc-tray.late .cxc-tl{color:#a03222;}
+.cxc-none,.cxc-hint{font-size:11px;color:var(--gris-2);font-style:italic;}
+.cxc-plus{border:1px dashed var(--border);background:#fff;color:var(--gris);border-radius:6px;font-family:'Jost',sans-serif;font-size:11px;padding:3px 9px;cursor:pointer;white-space:nowrap;}
+.cxc-plus:hover{border-color:var(--terra);color:var(--terra);}
+.cxc-add{border:1px solid var(--terra);background:#fff;color:var(--terra);border-radius:8px;font-family:'Jost',sans-serif;font-size:11.5px;font-weight:600;padding:4px 11px;cursor:pointer;white-space:nowrap;margin-left:auto;}
+.cxc-m-tt{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--noir);margin:2px 0 14px;line-height:1.35;}
+.cxc-m-tt i{width:9px;height:9px;border-radius:50%;flex:none;}
+.cxc-m-2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.cxc-m-note{font-size:11.5px;color:var(--gris-2);line-height:1.45;margin-top:6px;}
+.cxc-m .modal-actions{flex-wrap:wrap;}
+/* onglet « 📅 Calendrier » : liste « À venir » (modèle Publications) au-dessus de la grille ; ligne de résumé dans « Idées & Posts à venir » */
+.cxa{max-width:1500px;margin:0 auto 16px;background:#fff;border:1px solid var(--border);border-radius:14px;box-shadow:0 2px 12px rgba(0,0,0,.04);font-family:'Jost',sans-serif;overflow:hidden;}
+.cxa-hd{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid #f0ebe3;}
+.cxa-tt{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:600;color:var(--terra);white-space:nowrap;}
+.cxa-chips{display:flex;gap:6px;flex-wrap:wrap;}
+.cxa-chip{border:1px solid var(--border);background:#fff;border-radius:20px;padding:4px 11px;font-family:'Jost',sans-serif;font-size:12px;color:var(--gris);cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;}
+.cxa-chip b{font-weight:600;}
+.cxa-chip.on{background:#fbf3ee;border-color:var(--terra);color:var(--terra);font-weight:600;}
+.cxa-chip i,.cxa-net i{width:8px;height:8px;border-radius:50%;flex:none;display:inline-block;}
+.cxa-row{display:grid;grid-template-columns:160px 54px 104px minmax(0,1fr) 100px 150px 86px;gap:10px;align-items:center;padding:9px 14px;border-bottom:1px solid #f0ebe3;font-size:13px;color:var(--noir);cursor:pointer;}
+.cxa-row:last-child{border-bottom:none;}
+.cxa-row:hover{background:#fdf8f4;}
+.cxa-row.cxa-head{font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--gris-2);font-weight:600;padding-top:6px;padding-bottom:6px;background:#faf7f2;cursor:default;}
+.cxa-row.late,.cxa-row.late:hover{background:#fbf0ec;}
+.cxa-d::first-letter{text-transform:uppercase;}
+.cxa-h{font-weight:600;}
+.cxa-net{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;}
+.cxa-ti{font-weight:500;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.cxa-par{font-size:12.5px;color:var(--gris);}
+.cxa-et{font-size:11.5px;padding:2px 9px;border-radius:12px;white-space:nowrap;justify-self:start;}
+.cxa-et.et-val{background:#e3f0e6;color:#2e6e50;} .cxa-et.et-idee{background:#f3ecd9;color:#6f5310;} .cxa-et.et-late{background:#a03222;color:#fff;font-weight:600;}
+.cxa-mod{border:1px solid var(--border);background:#fff;color:var(--gris);border-radius:8px;font-family:'Jost',sans-serif;font-size:12px;padding:4px 10px;cursor:pointer;white-space:nowrap;justify-self:end;}
+.cxa-mod:hover{border-color:var(--terra);color:var(--terra);}
+.cxa-vide{padding:14px;color:var(--gris-2);font-style:italic;font-size:13px;}
+.cxr{max-width:1500px;margin:0 auto 14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#fff;border:1px solid var(--border);border-radius:12px;padding:8px 12px;font-family:'Jost',sans-serif;}
+.cxr:empty{display:none;}
+.cxr-l{font-size:12.5px;font-weight:600;color:var(--gris);white-space:nowrap;}
+.cxr-go{border:none;background:none;color:var(--terra);font-family:'Jost',sans-serif;font-weight:600;font-size:12.5px;cursor:pointer;margin-left:auto;padding:4px 2px;white-space:nowrap;}
+/* Planning : un post à publier = occurrence calculée (liseré pointillé, comme les routines) ; en retard = rouge */
+.et-post{background:#9a7426;color:#fff;}
+.cal-event.et-cp{outline:1.5px dashed rgba(255,255,255,.8);outline-offset:-3px;} .month-event.et-cp{border-left:3px dotted rgba(255,255,255,.9);}
+.cal-event.cp-late,.month-event.cp-late{background:#a03222!important;}
+@media (max-width:880px){
+  .cxc{border-radius:12px;margin-bottom:12px;}
+  .cxa{border-radius:12px;margin-bottom:12px;}
+  .cxa-hd{padding:10px 12px;}
+  .cxa-chip{min-height:36px;font-size:13px;}
+  .cxa-row{grid-template-columns:minmax(0,1fr) auto;gap:5px 10px;padding:11px 12px;}
+  .cxa-row.cxa-head{display:none;}
+  .cxa-d{grid-column:1;grid-row:1;font-weight:600;} .cxa-h{grid-column:2;grid-row:1;justify-self:end;}
+  .cxa-ti{grid-column:1 / -1;grid-row:2;white-space:normal;font-size:14px;}
+  .cxa-net{grid-column:1;grid-row:3;} .cxa-par{grid-column:2;grid-row:3;justify-self:end;}
+  .cxa-et{grid-column:1;grid-row:4;} .cxa-mod{grid-column:2;grid-row:4;min-height:38px;padding:6px 12px;font-size:13px;}
+  .cxr{margin-bottom:12px;} .cxr-go{margin-left:0;flex-basis:100%;text-align:left;min-height:36px;}
+  .cxc-hd{padding:10px 12px;gap:8px;}
+  .cxc-tt{font-size:19px;flex:1;}
+  .cxc-sum{flex-basis:100%;order:3;}
+  .cxc-nav{order:4;}
+  .cxc-nav button,.cxc-fold{min-height:38px;padding:6px 12px;font-size:13px;}
+  .cxc-pill{font-size:12px;padding:4px 10px;}
+  .cxc-row.cxc-head{display:none;}
+  .cxc-row{display:block;border-bottom:1px solid var(--border);}
+  .cxc-wl{flex-direction:row;align-items:center;flex-wrap:wrap;gap:8px;padding:9px 12px;}
+  .cxc-wt{font-size:13px;} .cxc-wn{font-size:12px;} .cxc-wa{font-size:12px;}
+  .cxc-day{min-height:0;border-left:none;border-top:1px solid #f0ebe3;padding:8px 12px 9px;gap:5px;box-shadow:none;}
+  .cxc-day.auj{box-shadow:inset 3px 0 0 var(--terra);}
+  .cxc-day.vide{display:none;}
+  .cxc-dl{display:inline-block;font-size:12.5px;font-weight:600;color:var(--noir);} .cxc-dl::first-letter{text-transform:uppercase;} .cxc-ds{display:none;}
+  .cxc-chip{font-size:13px;padding:8px 10px;min-height:40px;border-radius:8px;gap:7px;}
+  .cxc-chip span{white-space:normal;}
+  .cxc-chip em{font-size:10px;padding:2px 6px;}
+  .cxc-rien{display:block;padding:8px 12px 10px;font-size:12px;color:var(--gris-2);font-style:italic;border-top:1px solid #f0ebe3;}
+  .cxc-tray{padding:10px 12px;}
+  .cxc-tray .cxc-chip{max-width:none;flex-basis:100%;}
+  .cxc-tl{flex-basis:100%;font-size:12px;}
+  .cxc-hint{display:none;}
+  .cxc-plus{min-height:38px;font-size:13px;padding:6px 12px;}
+  .cxc-add{min-height:40px;font-size:13px;margin-left:0;flex-basis:100%;}
+}
+</style>
 <!-- ══ v12.36 (Laurent 10/11) : TRÉSORERIE ══ -->
 <style>
 .ts-wrap{max-width:1180px;margin:0 auto;font-family:'Jost',sans-serif;color:var(--noir);}
