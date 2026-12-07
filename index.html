@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="ach-version" content="v13.03">
+<meta name="ach-version" content="v13.04">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <!-- v12.65 : l'application s'installe sur l'écran d'accueil (icône + plein écran). Pas de service worker : aucune copie en cache. -->
 <script>/* le fichier « manifest » (Android) n'est déclaré que sur téléphone ou tablette : sur ordinateur, strictement rien ne change, pas même l'icône « installer » du navigateur */
@@ -1861,7 +1861,7 @@ document.addEventListener('DOMContentLoaded',function(){ window.numFmtAll(); });
     </div>
   </div>
   </div>
-  <div class="logo-ver app-ver">Achille App — v13.03</div>
+  <div class="logo-ver app-ver">Achille App — v13.04</div>
 </aside>
 <div id="mob-bk" onclick="mobNav(false)"></div>
 <button class="sidebar-toggle" id="sidebar-toggle" onclick="toggleSidebar()" title="Réduire la barre latérale">‹</button>
@@ -15055,7 +15055,7 @@ window.downloadProspection=function(){var url=_prospBlobUrl();var a=document.cre
     try{ _it_boot(); }catch(e){}   /* v12.52 */
     var ov=document.getElementById('ach-login-overlay'); if(ov) ov.classList.add('ach-hidden');
     var ub=document.getElementById('ach-userbar'); if(ub) ub.style.display='none';
-    var verEl=document.querySelector('.logo-ver'); if(verEl) verEl.textContent='v13.03';
+    var verEl=document.querySelector('.logo-ver'); if(verEl) verEl.textContent='v13.04';
     flag('Synchronis\u00e9');
     // fin de l'init : on autorise la journalisation des actions
     setTimeout(function(){ installInterceptor._init=false; }, 1500);
@@ -16695,7 +16695,7 @@ window.ACH_PDF={edl:"data:application/pdf;base64,JVBERi0xLjcKJcK1wrYKJSBXcml0dGV
       +(isPins?'<span class="dash-aff-note">tri\u00e9es par priorit\u00e9 \u2605\u2605\u2605 \u2192 \u2605</span>':'<span class="dash-aff-note">de la plus r\u00e9cente \u00e0 la plus ancienne</span>')
       +'</div><div class="dash-aff-grid">'+cards+'</div></div>';
 
-    box.innerHTML=(window.dashMatinHtml?dashMatinHtml():'')+topRow+honoBloc+affBlock;
+    box.innerHTML=(window.dashMatinHtml?dashMatinHtml():'')+(window.pgnHtml?pgnHtml():'')+topRow+honoBloc+affBlock;   /* v13.04 : du nouveau sur la pige */
   };
   /* ═══ v11.55 : « Aujourd'hui en un coup d'œil » — une ligne en tête de l'accueil qui répond à la
      question du matin (quoi faire ?) sans déplacer les blocs : rappels dus (dont en retard), rendez-vous
@@ -17105,6 +17105,7 @@ window.ACH_PDF={edl:"data:application/pdf;base64,JVBERi0xLjcKJcK1wrYKJSBXcml0dGV
   window.pigeSetStatut=function(id, k, ev){
     if(ev){ ev.stopPropagation(); }
     var a=load(); var r=a.filter(function(x){return x.id===id;})[0]; if(!r) return;
+    pgEvo(r,'statut',pgStatutOf(r),k);   /* v13.04 */
     r.statut=k; r.updated=new Date().toISOString();
     save(a);
     var m=document.getElementById('pg-statut-menu'); if(m) m.remove();
@@ -17291,7 +17292,7 @@ window.ACH_PDF={edl:"data:application/pdf;base64,JVBERi0xLjcKJcK1wrYKJSBXcml0dGV
     var a=load(), r=a.filter(function(x){return x.id===id;})[0]; if(!r||!r.arch) return;
     /* v8.29 : on garde la TRACE DATÉE de la réactivation. Sans elle, la synchronisation
        rétablirait l'archive au prochain passage (voir _ach_archKeep). */
-    r.unarch=new Date().toISOString();
+    r.unarch=new Date().toISOString(); r.unby=(window.ACH_USER&&ACH_USER.key)||'';   /* v13.04 */
     delete r.arch; r.updated=r.unarch; save(a);
     pigeRender();
     if(window.toast) toast('↩ Fiche réactivée — de retour dans le stock actif');
@@ -17621,7 +17622,7 @@ window.ACH_PDF={edl:"data:application/pdf;base64,JVBERi0xLjcKJcK1wrYKJSBXcml0dGV
   function pgHistList(r){ var a=(r&&r.phist); return Array.isArray(a)?a:[]; }
   /* ajoute une entrée, sans jamais doublonner (même jour + même prix + même support) */
   function pgHistAdd(h, d, prix, support, motif){
-    var e={ d:(''+(d||'')).slice(0,10), p:(parseFloat(prix)||0), s:''+(support||''), m:''+(motif||''), u:pgIni() };
+    var e={ d:(''+(d||'')).slice(0,10), p:(parseFloat(prix)||0), s:''+(support||''), m:''+(motif||''), u:pgIni(), t:Date.now() };   /* v13.04 : t = l'heure */
     var last=h[h.length-1];
     if(last && last.d===e.d && last.p===e.p && last.s===e.s){ last.m=e.m; return h; }
     h.push(e); return h;
@@ -19898,6 +19899,8 @@ window.ACH_PDF={edl:"data:application/pdf;base64,JVBERi0xLjcKJcK1wrYKJSBXcml0dGV
           if(!confirm('⚠️ Cette fiche a été modifiée'+who+' pendant que vous l’aviez ouverte.\nEnregistrer quand même écrasera ces changements. Continuer ?')) return;
         }
         try{ obj.phist=window.pgHistMaj(r, obj); }catch(e){window.achErr&&achErr(e)}   /* v11.41 */
+        try{ var _sv0=r.suivi||'', _st0=pgStatutOf(r), _autoSt=(obj.statut==='refus'&&(suivi==='refus'||suivi==='refus-rel'))||(_st0==='refus'&&obj.statut==='offline');   /* v13.04 */
+          pgEvo(r,'suivi',_sv0,obj.suivi||''); if(!_autoSt) pgEvo(r,'statut',_st0,obj.statut); }catch(e){window.achErr&&achErr(e)}
         Object.assign(r,obj); r.updated=new Date().toISOString();
         if(suivi) delete r.called;   /* v11.57 */
       } }
@@ -20288,8 +20291,166 @@ window.ACH_PDF={edl:"data:application/pdf;base64,JVBERi0xLjcKJcK1wrYKJSBXcml0dGV
      retour de F5, import), qui ne doivent JAMAIS changer l'onglet où l'on travaille. */
   window.pigeGoHome=function(el){ try{ pgDossier='vivier'; pgPage=1; }catch(e){window.achErr&&achErr(e)} navTo('pige', el); };
   if(document.readyState!=='loading') pigeSeedWhenReady(); else document.addEventListener('DOMContentLoaded', function(){ pigeSeedWhenReady(); });
+  /* ═══ v13.04 (Laurent 07/12/2026) : « DU NOUVEAU SUR LA PIGE » SUR L'ACCUEIL ═══
+     « Chaque évolution notable sur une fiche de pige apparaît dans la page d'accueil à la connexion. »
+     Présentation retenue sur maquette : le FIL D'ACTUALITÉ (du plus récent au plus ancien, 7 jours).
+     Le fil se LIT dans les fiches telles qu'elles sont — commentaires (r.notes), évolution du prix
+     (r.phist), archivage et son motif (r.arch), réactivation (r.unarch), création (r.created) — donc
+     il fonctionne tout de suite et quelle que soit la version ouverte chez les collègues.
+     Seuls les changements de STATUT et de SUIVI n'étaient datés nulle part : ils sont tracés à partir
+     d'aujourd'hui dans r.evo, au moment où quelqu'un les fait (jamais de reprise des anciennes fiches). */
+  var PGN_JOURS=7, PGN_MAX=8, PGN_K='achille_pgn_vu_';   /* PGN_K : local à l'appareil, jamais synchronisé */
+  /* les suivis qui remontent ; « Pas de réponse » et « Message laissé » sont du quotidien, pas une évolution */
+  var PGN_SUIVI={verbal:'🗣️', visite:'🤝', mandat:'🎉', relance:'📞', 'refus-rel':'↩️', refus:'✕'};
+  function pgEvo(r, c, de, vers){
+    try{
+      de=de||''; vers=vers||''; if(!r || de===vers) return;
+      if(c==='suivi' && !PGN_SUIVI[vers]) return;
+      var a=Array.isArray(r.evo)? r.evo.slice() : [];
+      a.push({t:Date.now(), c:c, de:de, vers:vers, u:(window.ACH_USER&&ACH_USER.key)||''});
+      r.evo=a.slice(-30);
+    }catch(e){ window.achErr&&achErr(e); }
+  }
+  function pgnCourt(n){ n=(''+(n||'')).trim(); if(!n||n==='—') return ''; var p=n.split(/\s+/); return p.length>1? p[0]+' '+p[p.length-1].charAt(0).toUpperCase()+'.' : n; }
+  function pgnParCle(k){ var R=window.ROLES||{}; return (k&&R[k])? pgnCourt(R[k].name) : ''; }
+  function pgnParIni(i){ var R=window.ROLES||{}; for(var k in R){ if(R[k]&&R[k].initials===i) return pgnCourt(R[k].name); } return i||''; }
+  function pgnJour(t){ try{ return achDayFR(new Date(t)); }catch(e){ return ''; } }
+  function pgnBien(r){
+    var p=[], pc=(''+(r.pieces||'')).trim(), s=parseFloat(r.surface)||0;
+    if(pc) p.push(/^\d+$/.test(pc)? pc+' pièce'+(parseInt(pc,10)>1?'s':'') : pc);
+    if(s) p.push((''+s).replace('.',',')+' m²');
+    var adr=(''+(r.adresse||'')).split(',')[0].replace(/\s*\b\d{5}\b.*$/,'').trim(), v=(''+(r.ville||'')).replace(/\s*\(\d{5}\)/,'').trim();
+    var lieu=[adr,v].filter(Boolean).join(', '); if(lieu) p.push(lieu);
+    return p.join(' · ')||r.titre||'(sans adresse)';
+  }
+  function pgnEvents(){
+    var now=Date.now(), lim=now-PGN_JOURS*864e5, out=[], neuves={};
+    var moi={k:(window.ACH_USER&&ACH_USER.key)||'', n:realName(), i:pgIni()};
+    load().forEach(function(r){
+      if(!r||!r.id) return;
+      function add(e){ if(e.t>=lim && e.t<=now+6e4){ e.r=r; out.push(e); return true; } return false; }
+      /* commentaires (la note automatique d'une fusion double la ligne de prix : on la laisse de côté) */
+      (r.notes||[]).forEach(function(n){ if(!n||!n.t||!n.txt||/^🔀/.test(n.txt)) return; add({k:'com', t:+n.t, h:1, qui:pgnCourt(n.u), moi:!!n.u&&n.u===moi.n, txt:''+n.txt}); });
+      /* prix : baisse ou hausse, avec le prix d'avant */
+      var prev=0;
+      pgHistList(r).slice().sort(function(a,b){ return (''+a.d).localeCompare(''+b.d); }).forEach(function(e){
+        var p=parseFloat(e.p)||0;
+        if((e.m==='Baisse'||e.m==='Hausse') && p>0 && prev>0 && p!==prev){
+          var exact=!!(e.t && pgnJour(e.t)===e.d), j0=Date.parse(e.d+'T00:00:01');
+          if(j0) add({k:p<prev?'baisse':'hausse', t:exact? +e.t : Math.min(j0, now), tn:exact? 0 : Math.min(j0+864e5-2000, now), h:exact?1:0, de:prev, vers:p, qui:pgnParIni(e.u), moi:!!e.u&&e.u===moi.i});
+        }
+        if(p>0) prev=p;
+      });
+      /* archivage (avec son motif) ou réactivation */
+      var ta=(r.arch&&r.arch.d)? Date.parse(r.arch.d) : 0, archM=ta? r.arch.m : '';
+      if(ta) add({k:'arch', m:archM, t:ta, h:1, qui:pgnParCle(r.arch.by), moi:!!r.arch.by&&r.arch.by===moi.k, note:r.arch.note||''});
+      else if(r.unarch){ var tu=Date.parse(r.unarch); if(tu) add({k:'react', t:tu, h:1, qui:pgnParCle(r.unby), moi:!!r.unby&&r.unby===moi.k}); }
+      /* nouvelle fiche (qui l'a créée : les initiales de la 1re ligne de prix, quand elle existe) */
+      var tc=Date.parse(r.created||'');
+      if(tc){ var h0=pgHistList(r)[0], ci=(h0&&h0.m==='Première parution')? (h0.u||'') : '';
+        var en={k:'nouv', t:tc, h:1, qui:pgnParIni(ci), moi:!!ci&&ci===moi.i};
+        if(add(en)){ var gk=pgnJour(tc)+'|'+en.qui; (neuves[gk]=neuves[gk]||[]).push(en); } }
+      /* statut et suivi : tracés depuis la v13.04 */
+      (Array.isArray(r.evo)? r.evo : []).forEach(function(e){
+        if(!e||!e.t) return;
+        if(e.c==='suivi'){ if(!PGN_SUIVI[e.vers]) return; if(archM && archM===e.vers) return; }   /* « Mandat → Apimo » puis archivage « Mandat signé » : une seule ligne */
+        else if(e.c!=='statut') return;
+        add({k:e.c, t:+e.t, h:1, de:e.de, vers:e.vers, qui:pgnParCle(e.u), moi:!!e.u&&e.u===moi.k});
+      });
+    });
+    /* un import en série (Fipac…) ne doit pas noyer le fil : au-delà de 3 fiches créées le même jour par la même personne, une seule ligne */
+    Object.keys(neuves).forEach(function(gk){ var g=neuves[gk]; if(g.length<=3) return;
+      var t=0; g.forEach(function(e){ e._x=1; if(e.t>t) t=e.t; });
+      out.push({k:'nouvN', n:g.length, t:t, h:1, qui:g[0].qui, moi:g[0].moi, r:null}); });
+    return out.filter(function(e){ return !e._x; }).sort(function(a,b){ return b.t-a.t; });
+  }
+  /* « depuis votre dernière visite » : l'heure du dernier passage sur l'accueil, après une pause d'au moins une heure */
+  function pgnDepuis(){
+    var k=PGN_K+((window.ACH_USER&&ACH_USER.key)||'x'), now=Date.now(), o=null;
+    try{ o=JSON.parse(localStorage.getItem(k)||'null'); }catch(e){ o=null; }
+    if(!o||!o.last||!o.since||o.last>now+6e4){ o={since:now-864e5, last:now}; }
+    else if(now-o.last>36e5){ o.since=o.last; }
+    o.last=now;
+    try{ localStorage.setItem(k, JSON.stringify(o)); }catch(e){}
+    return o.since;
+  }
+  function pgnEur(v){ return fmtN(v)+' €'; }
+  function pgnPct(a,b){ var p=Math.round((b-a)/a*1000)/10; return (p<0?'−':'+')+(''+Math.abs(p)).replace('.',',')+' %'; }
+  function pgnQuand(e, auj, hier){
+    var d=new Date(e.t), j=pgnJour(e.t), hm='';
+    if(e.h){ try{ var p=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',hour:'numeric',minute:'2-digit',hour12:false}).format(d).split(':'); hm=parseInt(p[0],10)+' h '+p[1]; }catch(x){ hm=d.getHours()+' h '+('0'+d.getMinutes()).slice(-2); } }
+    var jl=(j===auj)? '' : (j===hier)? 'hier' : '';
+    if(j!==auj && j!==hier){ try{ jl=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',weekday:'long'}).format(d); }catch(x){ jl=j.slice(8,10)+'/'+j.slice(5,7); } }
+    return [jl,hm].filter(Boolean).join(' ')||(j===auj?'aujourd’hui':'');
+  }
+  function pgnLigne(e, auj, hier){
+    var ic='', lab='', det='', r=e.r, clic=r? "pipeOuvrir('pige','"+esc(r.id)+"')" : "navTo('pige')";
+    if(e.k==='baisse'||e.k==='hausse'){ ic=e.k==='baisse'?'📉':'📈'; lab=e.k==='baisse'?'Baisse de prix':'Hausse de prix';
+      det='<s>'+pgnEur(e.de)+'</s> → <b>'+pgnEur(e.vers)+'</b> <span class="pgn-'+(e.k==='baisse'?'bas':'haut')+'">'+pgnPct(e.de,e.vers)+'</span>'; }
+    else if(e.k==='statut'){ var sd=pgStatutDef(e.vers); ic=sd.ico; lab='Statut'; det=esc(pgStatutDef(e.de).label)+' → <b>'+esc(sd.label)+'</b>'; }
+    else if(e.k==='suivi'){ ic=PGN_SUIVI[e.vers]; lab='Suivi'; det='<b>'+esc((SUIVI[e.vers]&&SUIVI[e.vers][0])||e.vers)+'</b>'; }
+    else if(e.k==='arch'){ var mo=PG_MOTIFS[e.m]||PG_MOTIFS.autre; ic=mo[0];
+      if(e.m==='autre'||!PG_MOTIFS[e.m]){ lab='Fiche archivée'; det=esc(e.note||''); }
+      else { lab=mo[1].replace(/\s*\(.*\)$/,''); det='fiche archivée'+(e.note?' · '+esc(e.note):''); } }
+    else if(e.k==='react'){ ic='↩️'; lab='Fiche réactivée'; det='de retour dans la pige'; }
+    else if(e.k==='com'){ ic='💬'; lab='Commentaire'; var tx=e.txt.replace(/\s+/g,' ').trim(); det='« '+esc(tx.length>140? tx.slice(0,139)+'…' : tx)+' »'; }
+    else if(e.k==='nouv'){ ic='🆕'; lab='Nouvelle fiche'; var px=parseFloat(r.prix)||0, sl=(r.src&&r.src!=='manuel')? pgSrcLbl(r.src) : ''; det=[px?pgnEur(px):'', esc(sl)].filter(Boolean).join(' · '); }
+    else if(e.k==='nouvN'){ ic='🆕'; lab=e.n+' nouvelles fiches'; det='ajoutées à la pige'; }
+    var bas=r? esc(pgnBien(r)) : 'Ouvrir la pige pour les voir';
+    var qq=[esc(e.qui||''), esc(pgnQuand(e, auj, hier))].filter(Boolean).join(' · ');
+    return '<div class="pgn-ev'+(e.neuf?' neuf':'')+'" onclick="'+clic+'" title="'+(r?'Ouvrir la fiche':'Ouvrir la pige')+'"><span class="pgn-ic">'+ic+'</span>'
+      +'<div class="pgn-tx"><div class="pgn-l"><b>'+esc(lab)+'</b>'+(det?' · '+det:'')+'</div><div class="pgn-f">'+bas+'</div></div>'
+      +'<span class="pgn-q">'+qq+'</span></div>';
+  }
+  window.pgnHtml=function(){
+    try{
+      if(window.achCan && !achCan('pige','view')) return '';
+      if(window.ACH_USER && ACH_USER.key==='public') return '';
+      var L=pgnEvents(), since=pgnDepuis(), n=0, auj=achDayFR(), hier=pgnJour(Date.now()-864e5);
+      L.forEach(function(e){ e.neuf=(!e.moi && (e.tn||e.t)>since); if(e.neuf) n++; });
+      var h='<div class="pgn-hd"><span class="pgn-t">Du nouveau sur la pige</span>'+(n?'<span class="pgn-n">'+n+' depuis votre dernière visite</span>':'')
+        +'<span class="pgn-go" onclick="navTo(\'pige\')">Ouvrir la pige ›</span></div>';
+      if(!L.length) return '<div class="pgn" id="pgn-dash">'+h+'<div class="pgn-vide">Rien de nouveau sur la pige cette semaine.</div></div>';
+      var vus=window._pgnTout? L : L.slice(0,PGN_MAX), last='';
+      vus.forEach(function(e){ var j=pgnJour(e.t), g=(j===auj)?'Aujourd’hui':(j===hier)?'Hier':'Plus tôt cette semaine';
+        if(g!==last){ h+='<div class="pgn-grp">'+g+'</div>'; last=g; }
+        h+=pgnLigne(e, auj, hier); });
+      if(L.length>PGN_MAX){ var reste=L.length-PGN_MAX, nr=L.slice(PGN_MAX).filter(function(e){ return e.neuf; }).length;
+        h+='<div class="pgn-plus" onclick="pgnTout()">'+(window._pgnTout? 'Réduire ▴' : 'Afficher '+(reste>1?'les '+reste+' autres':'l’autre')+(nr?' (dont '+nr+' depuis votre dernière visite)':'')+' ▾')+'</div>'; }
+      return '<div class="pgn" id="pgn-dash">'+h+'</div>';
+    }catch(e){ window.achErr&&achErr(e); return ''; }
+  };
+  window.pgnTout=function(){ window._pgnTout=!window._pgnTout; var b=document.getElementById('pgn-dash'); if(b) b.outerHTML=window.pgnHtml(); };
 })();
 </script>
+<style>
+/* ══ v13.04 : « Du nouveau sur la pige » sur l'accueil (fil d'actualité) ══ */
+.pgn{background:#fff;border:1px solid var(--border);border-radius:12px;margin:0 0 14px;overflow:hidden;font-family:'Jost',sans-serif;box-shadow:var(--shadow);}
+.pgn-hd{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;padding:9px 16px;border-bottom:1px solid #f1ece4;}
+.pgn-t{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:600;color:var(--terra);}
+.pgn-n{font-size:11.5px;font-weight:600;background:var(--terra);color:#fff;border-radius:20px;padding:2px 10px;}
+.pgn-go{margin-left:auto;color:var(--terra);cursor:pointer;font-size:12.5px;font-weight:600;white-space:nowrap;}
+.pgn-go:hover,.pgn-plus:hover{text-decoration:underline;}
+.pgn-vide{padding:16px;color:var(--gris-2);font-size:13px;}
+.pgn-grp{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--gris-2);font-weight:600;padding:8px 16px 4px;background:#faf7f2;border-bottom:1px solid #f1ece4;}
+.pgn-ev{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:8px 16px;border-bottom:1px solid #f1ece4;cursor:pointer;font-size:13.5px;color:var(--noir);}
+.pgn-ev:hover{background:#faf7f2;}
+.pgn-ic{width:32px;height:32px;border-radius:50%;background:#faf7f2;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:15px;position:relative;}
+.pgn-ev.neuf .pgn-ic::after{content:"";position:absolute;top:-2px;right:-2px;width:10px;height:10px;border-radius:50%;background:var(--terra);border:2px solid #fff;}
+.pgn-tx{min-width:0;}
+.pgn-l{overflow-wrap:anywhere;} .pgn-l b{font-weight:600;} .pgn-l s{color:var(--gris-2);}
+.pgn-f{font-size:12px;color:var(--gris-2);overflow-wrap:anywhere;}
+.pgn-q{font-size:12px;color:var(--gris-2);white-space:nowrap;font-variant-numeric:tabular-nums;}
+.pgn-bas{color:#2e6e50;font-weight:600;} .pgn-haut{color:var(--rouge);font-weight:600;}
+.pgn-plus{padding:8px 16px;text-align:center;color:var(--terra);font-size:12.5px;font-weight:600;cursor:pointer;background:#faf7f2;}
+.pgn > :last-child{border-bottom:none;}
+@media (max-width:880px){
+  .pgn-hd{padding:9px 12px;} .pgn-grp{padding:8px 12px 4px;}
+  .pgn-ev{grid-template-columns:32px minmax(0,1fr);padding:9px 12px;}
+  .pgn-q{grid-column:2;white-space:normal;}
+  .pgn-go{margin-left:0;}
+}
+</style>
 
 
 <script>
