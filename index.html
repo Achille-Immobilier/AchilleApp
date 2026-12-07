@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="ach-version" content="v13.05">
+<meta name="ach-version" content="v13.06">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <!-- v12.65 : l'application s'installe sur l'écran d'accueil (icône + plein écran). Pas de service worker : aucune copie en cache. -->
 <script>/* le fichier « manifest » (Android) n'est déclaré que sur téléphone ou tablette : sur ordinateur, strictement rien ne change, pas même l'icône « installer » du navigateur */
@@ -1861,7 +1861,7 @@ document.addEventListener('DOMContentLoaded',function(){ window.numFmtAll(); });
     </div>
   </div>
   </div>
-  <div class="logo-ver app-ver">Achille App — v13.05</div>
+  <div class="logo-ver app-ver">Achille App — v13.06</div>
 </aside>
 <div id="mob-bk" onclick="mobNav(false)"></div>
 <button class="sidebar-toggle" id="sidebar-toggle" onclick="toggleSidebar()" title="Réduire la barre latérale">‹</button>
@@ -15055,7 +15055,7 @@ window.downloadProspection=function(){var url=_prospBlobUrl();var a=document.cre
     try{ _it_boot(); }catch(e){}   /* v12.52 */
     var ov=document.getElementById('ach-login-overlay'); if(ov) ov.classList.add('ach-hidden');
     var ub=document.getElementById('ach-userbar'); if(ub) ub.style.display='none';
-    var verEl=document.querySelector('.logo-ver'); if(verEl) verEl.textContent='v13.05';
+    var verEl=document.querySelector('.logo-ver'); if(verEl) verEl.textContent='v13.06';
     flag('Synchronis\u00e9');
     // fin de l'init : on autorise la journalisation des actions
     setTimeout(function(){ installInterceptor._init=false; }, 1500);
@@ -28932,6 +28932,21 @@ a.pp-btn{text-decoration:none;display:inline-block;}
             '<div style="background:#e2d8cb;color:#353a2a;border-radius:22px;max-width:852px;box-sizing:border-box;padding:calc(40px * var(--k,1)) calc(44px * var(--k,1)) calc(46px * var(--k,1));box-shadow:0 12px 34px rgba(0,0,0,.28)">'
             +(p.label?'<div class="st-lbl" style="color:#b47360;'+fs(19)+'">'+esc(p.label)+'</div>':'')
             +(p.texte?'<div class="st-k" style="'+fs(58)+';line-height:1.08;'+mt(p.label?24:0)+'">'+kt(p.texte)+'</div>':'')+'</div>'):'')); } },
+    /* v13.06 : écran de quiz vidéo — la question, puis (écran suivant) la même avec sa pastille de réponse */
+    question:{ nom:'Question + pastille de réponse', champs:[['num','Numéro (facultatif)','t'],['total','Sur (total)','t'],['label','Petit titre','t'],['titre','Question','ta'],['rep','Pastille — mot fort (vide = pas de pastille)','t'],['rep2','Pastille — précision','ta'],['pcol','Couleur de la pastille','pcol'],['bg','Fond','bg']],
+      def:{bg:'olive',logo:'left',fmt:'story',foot:'non',wm:'non',pcol:'terra'},
+      html:function(p){ var b=bgd(p.bg,'olive'), n=(''+(p.num||'')).trim(), r=(''+(p.rep||'')).trim(), fg=(p.fg&&COL[p.fg])?COL[p.fg]:b.fg; p.fmt='story';
+        var clair=(p.pcol==='creme'), pb=clair?'#e2d8cb':'#b47360', pf=clair?'#353a2a':'#efe7da', rl=r.length, rf=rl<=3?112:(rl<=5?88:Math.max(40,Math.round(440/rl)));
+        return wrap(p,
+        (n?'<div class="st-abs st-lbl" style="top:176px;right:90px;font-size:19px;opacity:.75">'+esc(n)+(p.total?' / '+esc(p.total):'')+'</div>'
+          +'<div class="st-abs st-k" style="left:74px;top:338px;font-size:330px;line-height:.78;color:'+fg+';opacity:.13">'+esc(n)+'</div>':'')
+        +Z(n?476:420, 960, 80, 'flex-start', 'left',
+            (p.label?'<div class="st-lbl" style="'+fs(19)+';opacity:.8">'+esc(p.label)+'</div>':'')
+            +'<div class="st-it" style="'+fs(98)+';line-height:1.14;'+mt(p.label?38:0)+'">'+br(p.titre||'')+'</div>')
+        +(r?'<div class="st-abs" style="left:383px;top:985px;width:330px;height:330px;border-radius:50%;background:'+pb+';color:'+pf+';box-shadow:0 18px 40px rgba(0,0,0,.3);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;transform:rotate(-4deg)">'
+            +'<div style="position:absolute;left:12px;top:12px;right:12px;bottom:12px;border-radius:50%;border:1.5px solid '+pf+';opacity:.45"></div>'
+            +'<div class="st-k" style="font-size:'+rf+'px;line-height:1">'+esc(r)+'</div>'
+            +(p.rep2?'<div style="font-size:23px;letter-spacing:.05em;line-height:1.25;max-width:236px;margin-top:10px">'+br(p.rep2)+'</div>':'')+'</div>':'')); } },
     photo:{ nom:'Photo pleine page', champs:[['photo','Photo','photo'],['kicker','Surtitre','t'],['titre','Titre','ta'],['sous','Sous-titre','ta'],['fx','Effet sur la photo','fxph'],['voile','Voile sur la photo','voile'],['fmt','Format','fmt']],
       def:{bg:'noir',logo:'center',photo:'photo-interieur.jpg',voile:'moyen',wm:'non'},
       html:function(p){ p.bg='noir'; var W=p.fmt==='sq'?1200:1080, H=p.fmt==='story'?1920:(p.fmt==='sq'?1200:1350), op=(p.voile==='aucun')?0:({leger:.42,moyen:.66,fort:.84}[p.voile]||.66);   /* v12.53 : « aucun » = image telle quelle */
@@ -28965,6 +28980,12 @@ a.pp-btn{text-decoration:none;display:inline-block;}
   function dims(sl){ var f=fmtOf(sl); return f==='story'?[1080,1920]:(f==='sq'?[1200,1200]:[1080,1350]); }
   function scaled(sl, w){ var d=dims(sl), s=w/d[0]; return '<div style="width:'+w+'px;height:'+Math.round(d[1]*s)+'px;position:relative;overflow:hidden"><div style="transform:scale('+s+');transform-origin:0 0;position:absolute;left:0;top:0">'+slideHtml(sl)+'</div></div>'; }
   window.stSlides=function(p){ var s=lsObj(PRET_K)[''+p.id]; if(s&&Array.isArray(s.slides)) return {slides:s.slides, mod:true}; return Array.isArray(p.slides)?{slides:p.slides, mod:false}:null; };
+  /* v13.06 : les ÉCRANS DE LA VIDÉO d'un post, quand ils ne sont pas ses slides (post carrousel + vidéo TikTok au montage différent).
+     Version modifiée dans le studio (ach_pret_v1[id].vslides) > version livrée par la veille du matin (p.video_slides). */
+  function stVSlides(p){ if(!p) return null; var s=lsObj(PRET_K)[''+p.id]; if(s&&Array.isArray(s.vslides)&&s.vslides.length) return {slides:s.vslides, mod:true, v:true};
+    return (Array.isArray(p.video_slides)&&p.video_slides.length)?{slides:p.video_slides, mod:false, v:true}:null; }
+  window.stVSlides=stVSlides;
+  function stKey(){ return ST.v?'vslides':'slides'; }   /* le studio enregistre dans l'un ou l'autre selon ce qu'il a ouvert */
   /* v12.15 (Laurent 30/10 : « je veux TOUJOURS avoir la possibilité de modifier tout ce qui compose un post ») :
      un post sans slides reçoit une proposition de visuel tirée de son titre et de son texte — modifiable dans le studio comme les autres. */
   var THL={infoimmo:'Lecture de marché',astuce:'Le conseil Achille',humour:'Clin d’œil',vielocale:'Vie de quartier',sondage:'Question du jour',achille:'Achille Immobilier'};
@@ -29010,14 +29031,15 @@ a.pp-btn{text-decoration:none;display:inline-block;}
   var ST={p:null, slides:null, cur:0};
   function stAdm(id){ var k=(window.ACH_USER&&ACH_USER.key)||'admin'; if(k==='admin') return true; try{ if(id!=null&&window.cxCanEdit&&cxCanEdit(''+id)) return true; }catch(e){}   /* v12.25 : la rédactrice du post aussi */
     if(window.toast) toast('🔒 Ce post ne vous est pas confié — Laurent peut vous le confier ; vous pouvez donner votre avis sous le post'); return false; }
-  window.stOpen=function(eid){
+  window.stOpen=function(eid, mode){
     if(!stAdm(decodeURIComponent(eid))) return;
-    var p=stFind(decodeURIComponent(eid)); if(!p) return; var o=stSlidesAny(p); if(!o) return;
-    ST.p=p; ST.slides=JSON.parse(JSON.stringify(o.slides)); ST.cur=0;
+    var V=(mode==='v');   /* v13.06 : 'v' = les écrans de la vidéo */
+    var p=stFind(decodeURIComponent(eid)); if(!p) return; var o=V? stVSlides(p) : stSlidesAny(p); if(!o) return;
+    ST.p=p; ST.v=V; ST.slides=JSON.parse(JSON.stringify(o.slides)); ST.cur=0;
     var w=document.createElement('div'); w.id='st-ov';
-    w.innerHTML='<div class="st-win"><div class="st-head"><h3>🎨 '+esc(p.titre||'')+'</h3><span class="st-mod" id="st-mod"></span><button class="st-btn" onclick="stClose()">✕ Fermer</button></div>'
+    w.innerHTML='<div class="st-win"><div class="st-head"><h3>'+(V?'🎬 Écrans de la vidéo — ':'🎨 ')+esc(p.titre||'')+'</h3><span class="st-mod" id="st-mod"></span><button class="st-btn" onclick="stClose()">✕ Fermer</button></div>'
       +'<div class="st-body"><div class="st-prev"><div class="st-stage" id="st-stage"></div><div class="st-thumbs" id="st-thumbs"></div></div><div class="st-form" id="st-form"></div></div>'
-      +'<div class="st-bar"><button class="st-btn" onclick="stReset()">↺ Revenir à la version de Claude</button><span style="flex:1"></span><button class="st-btn" onclick="stFinal(this)" title="Affiche le PNG exact qui sera publié">👁 Rendu final</button><button class="st-btn" id="st-exp" onclick="stExportCur(this)">⬇ Exporter les PNG</button>'+(isVid(p)?'<button class="st-btn" onclick="stSaveVideo()" title="Enregistre les écrans puis ouvre le montage de la vidéo">🎬 Enregistrer et refaire la vidéo</button>':'')+'<button class="st-btn st-main" onclick="stSave()">💾 Enregistrer</button></div></div>';
+      +'<div class="st-bar">'+((V&&!(Array.isArray(p.video_slides)&&p.video_slides.length))?'':'<button class="st-btn" onclick="stReset()">↺ Revenir à la version de Claude</button>')+'<span style="flex:1"></span><button class="st-btn" onclick="stFinal(this)" title="Affiche le PNG exact qui sera publié">👁 Rendu final</button><button class="st-btn" id="st-exp" onclick="stExportCur(this)">⬇ Exporter les PNG</button>'+((V||(isVid(p)&&!stVSlides(p)))?'<button class="st-btn" onclick="stSaveVideo()" title="Enregistre les écrans puis ouvre le montage de la vidéo">🎬 Enregistrer et refaire la vidéo</button>':'')+'<button class="st-btn st-main" onclick="stSave()">💾 Enregistrer</button></div></div>';
     w.addEventListener('click', function(e){ if(e.target===w) stClose(); });
     document.body.appendChild(w); stPaint();
   };
@@ -29028,10 +29050,11 @@ a.pp-btn{text-decoration:none;display:inline-block;}
     var sl=ST.slides[ST.cur], T=TPL[sl.tpl]||TPL.cover, stage=document.getElementById('st-stage'); if(!stage) return;
     var w=stW(sl,stage); stage.innerHTML=scaled(sl,w);
     document.getElementById('st-thumbs').innerHTML=ST.slides.map(function(s,i){ return '<div class="st-th'+(i===ST.cur?' on':'')+'" onclick="stGo('+i+')">'+scaled(s,72)+'<span class="n">'+(i+1)+'</span></div>'; }).join('');
-    var m=document.getElementById('st-mod'); if(m) m.textContent=(lsObj(PRET_K)[''+ST.p.id]||{}).slides?'version modifiée':'';
-    var _vd=isVid(ST.p);   /* v12.53 */
+    var m=document.getElementById('st-mod'); if(m) m.textContent=(lsObj(PRET_K)[''+ST.p.id]||{})[stKey()]?'version modifiée':'';
+    var _vd=ST.v||(isVid(ST.p)&&!stVSlides(ST.p));   /* v12.53 ; v13.06 : les slides d'un carrousel ne sont pas les écrans de sa vidéo */
     var f='<div style="font-size:12px;color:var(--gris-2)">Slide '+(ST.cur+1)+' / '+ST.slides.length+' · '+esc(T.nom)+'</div>'
-      +(_vd?'<div class="st-vidhint">🎬 Chaque slide est un écran de la vidéo. Remplacez l’image (champ Photo), changez l’ordre, supprimez ou ajoutez un écran, puis 💾 Enregistrer et « 🎬 Refaire la vidéo » dans la fiche du post.</div>':'');
+      +(ST.v?'<div class="st-vidhint">🎬 Vous modifiez les écrans de la vidéo (à part des slides du post). Corrigez un texte, changez l’ordre ou la durée, supprimez ou ajoutez un écran, puis « 🎬 Enregistrer et refaire la vidéo ».</div>':'')
+      +((_vd&&!ST.v)?'<div class="st-vidhint">🎬 Chaque slide est un écran de la vidéo. Remplacez l’image (champ Photo), changez l’ordre, supprimez ou ajoutez un écran, puis 💾 Enregistrer et « 🎬 Refaire la vidéo » dans la fiche du post.</div>':'');
     /* v12.00 : la main sur la structure — ordre, duplication, suppression, ajout d'une slide, changement de gabarit */
     f+='<div class="st-slacts">'
       +'<button class="st-btn" onclick="stMove(-1)" title="Déplacer vers la gauche"'+(ST.cur===0?' disabled':'')+'>◀</button>'
@@ -29055,6 +29078,7 @@ a.pp-btn{text-decoration:none;display:inline-block;}
       else if(ty==='fmt'){ f+='<div><label>'+esc(lab)+'</label><select class="st-sel" onchange="stSet(\''+k+'\',this.value)">'+[['','Portrait 4:5 (Instagram / Facebook)'],['sq','Carré (LinkedIn)'],['story','Story 9:16']].map(function(o){ return '<option value="'+o[0]+'"'+((v||'')===o[0]?' selected':'')+'>'+o[1]+'</option>'; }).join('')+'</select></div>'; }
       else if(ty==='fxph'){ f+='<div><label>'+esc(lab)+'</label><select class="st-sel" onchange="stSet(\''+k+'\',this.value)">'+['net','flou2','flou','nb','sepia'].map(function(o){ return '<option value="'+o+'"'+((v||'net')===o?' selected':'')+'>'+FX[o][0]+'</option>'; }).join('')+'</select></div>'; }
       else if(ty==='voile'){ f+='<div><label>'+esc(lab)+'</label><select class="st-sel" onchange="stSet(\''+k+'\',this.value)">'+[['aucun','Aucun (image telle quelle)'],['leger','Léger'],['moyen','Moyen'],['fort','Fort']].map(function(o){ return '<option value="'+o[0]+'"'+((v||'moyen')===o[0]?' selected':'')+'>'+o[1]+'</option>'; }).join('')+'</select></div>'; }
+      else if(ty==='pcol'){ f+='<div><label>'+esc(lab)+'</label><select class="st-sel" onchange="stSet(\''+k+'\',this.value)">'+[['terra','Terracotta (texte crème)'],['creme','Crème (texte olive)']].map(function(o){ return '<option value="'+o[0]+'"'+((v||'terra')===o[0]?' selected':'')+'>'+o[1]+'</option>'; }).join('')+'</select></div>'; }   /* v13.06 */
       else if(ty==='ta'){ f+='<div><label>'+esc(lab)+'</label><textarea oninput="stSet(\''+k+'\',this.value)">'+esc(v)+'</textarea></div>'; }
       else { f+='<div><label>'+esc(lab)+'</label><input type="text" value="'+esc(v)+'" oninput="stSet(\''+k+'\',this.value)"></div>'; } });
     document.getElementById('st-form').innerHTML=f;
@@ -29201,8 +29225,8 @@ a.pp-btn{text-decoration:none;display:inline-block;}
     }catch(e){ window.achErr&&achErr(e); return Promise.resolve(0); } }
   window.stCoffreMigrate=stCoffreMigrate;
   setTimeout(function w(n){ n=n||0; if(window.ACH_PULLED){ stCoffreMigrate(); return; } if(n<24) setTimeout(function(){ w(n+1); },5000); }, 20000);
-  window.stReset=function(){ var o=lsObj(PRET_K), id=''+ST.p.id; if(o[id]&&o[id].slides){ delete o[id].slides; o[id].maj=new Date().toISOString(); try{ localStorage.setItem(PRET_K,JSON.stringify(o)); }catch(e){} } ST.slides=JSON.parse(JSON.stringify(baseSlides(ST.p))); ST.cur=0; stPaint(); try{ ppRender(); }catch(e){} if(window.toast) toast('↺ Version de Claude rétablie'); };
-  window.stSave=function(){ if(!stAdm(ST.p&&ST.p.id)) return; var o=lsObj(PRET_K), id=''+ST.p.id; o[id]=Object.assign({},o[id]||{},{slides:ST.slides, maj:new Date().toISOString(), par:(window.ACH_USER&&ACH_USER.initials)||''}); try{ localStorage.setItem(PRET_K,JSON.stringify(o)); }catch(e){ if(window.toast) toast('✗ Trop lourd pour être enregistré — réduisez la photo'); return; } try{ ppRender(); }catch(e){} var m=document.getElementById('st-mod'); if(m) m.textContent='version modifiée'; if(window.toast) toast('💾 Visuel enregistré — partagé avec l’équipe'); try{ if(window.achLog) achLog('modification','Posts prêts','visuel modifié : '+(ST.p.titre||'')); }catch(e){} };
+  window.stReset=function(){ var o=lsObj(PRET_K), id=''+ST.p.id, K=stKey(); if(ST.v&&!(Array.isArray(ST.p.video_slides)&&ST.p.video_slides.length)) return; if(o[id]&&o[id][K]){ delete o[id][K]; o[id].maj=new Date().toISOString(); try{ localStorage.setItem(PRET_K,JSON.stringify(o)); }catch(e){} } ST.slides=JSON.parse(JSON.stringify(ST.v? ST.p.video_slides : baseSlides(ST.p))); ST.cur=0; stPaint(); try{ ppRender(); }catch(e){} if(window.toast) toast('↺ Version de Claude rétablie'); };
+  window.stSave=function(){ if(!stAdm(ST.p&&ST.p.id)) return; var o=lsObj(PRET_K), id=''+ST.p.id; o[id]=Object.assign({},o[id]||{},{maj:new Date().toISOString(), par:(window.ACH_USER&&ACH_USER.initials)||''}); o[id][stKey()]=ST.slides; try{ localStorage.setItem(PRET_K,JSON.stringify(o)); }catch(e){ if(window.toast) toast('✗ Trop lourd pour être enregistré — réduisez la photo'); return; } try{ ppRender(); }catch(e){} var m=document.getElementById('st-mod'); if(m) m.textContent='version modifiée'; if(window.toast) toast('💾 Visuel enregistré — partagé avec l’équipe'); try{ if(window.achLog) achLog('modification','Posts prêts','visuel modifié : '+(ST.p.titre||'')); }catch(e){} };
   /* ══════════ v12.53 (Laurent 13/11 : « avoir la main sur les images d'une vidéo faite d'images qui se succèdent ») ══════════
      Les vidéos TikTok de la veille du matin sont un montage de PNG finis (champ visuels) + un MP4 (video_url), sans slides.
      « Modifier dans le studio » ouvrait deux slides génériques tirées du texte, sans rapport avec la vidéo, et la vidéo n'était
@@ -29264,13 +29288,13 @@ a.pp-btn{text-decoration:none;display:inline-block;}
     }catch(e){ res(null); } }); }
   function vidSec(t){ return (Math.round(t*10)/10).toString().replace('.',','); }
   window.stVideo=function(eid){
-    var id=decodeURIComponent(eid); if(!stAdm(id)) return; var p=stFind(id); if(!p) return; var o=stSlidesAny(p); if(!o || !o.slides || !o.slides.length) return;
+    var id=decodeURIComponent(eid); if(!stAdm(id)) return; var p=stFind(id); if(!p) return; var o=stVSlides(p)||stSlidesAny(p); if(!o || !o.slides || !o.slides.length) return;   /* v13.06 : les écrans de la vidéo d'abord */
     var old=document.getElementById('stv-ov'); if(old) old.remove();
     var S=JSON.parse(JSON.stringify(o.slides)), n=S.length, ctl={stop:false}, R=null, burl='';
     var nonV=S.some(function(s){ return fmtOf(s)!=='story'; });
     var w=document.createElement('div'); w.id='stv-ov';
     w.innerHTML='<div class="st-win stv-win"><div class="st-head"><h3>🎬 Refaire la vidéo — '+esc(p.titre||'')+'</h3><button class="st-btn" id="stv-x">✕ Fermer</button></div>'
-      +'<div class="stv-body"><div class="stv-info">La vidéo est refaite à partir de'+(n>1?'s <b>'+n+' écrans</b>':' l’<b>écran</b>')+' ci-dessous, dans cet ordre'+(o.mod?' (version modifiée dans le studio)':'')+'. Pour remplacer une image, changer l’ordre ou le nombre d’écrans : fermez, « 🎨 Modifier dans le studio », enregistrez, puis revenez ici.'
+      +'<div class="stv-body"><div class="stv-info">La vidéo est refaite à partir de'+(n>1?'s <b>'+n+' écrans</b>':' l’<b>écran</b>')+' ci-dessous, dans cet ordre'+(o.mod?' (version modifiée dans le studio)':'')+'. Pour remplacer une image, changer l’ordre ou le nombre d’écrans : fermez, « '+(o.v?'🎨 Modifier les écrans de la vidéo':'🎨 Modifier dans le studio')+' », enregistrez, puis revenez ici.'
         +(nonV?'<br>⚠ Certaines images ne sont pas au format vertical : elles seront centrées sur un fond uni.':'')+'</div>'
       +'<div class="stv-th">'+S.map(function(s,i){ return '<div class="stv-t"><div class="stv-ti">'+scaled(s,78)+'<span class="n">'+(i+1)+'</span></div><div class="stv-dl"><input type="number" class="stv-d" min="0.5" max="15" step="0.1" value="'+(+s.dur>0?+s.dur:'')+'" placeholder="auto" title="Durée de l’écran '+(i+1)+', en secondes (vide = durée automatique)"><span>s</span></div></div>'; }).join('')+'</div>'
       +'<div class="stv-row"><label for="stv-def">Durée des écrans « auto »</label><input type="number" id="stv-def" min="0.5" max="15" step="0.1" value="'+VID_DUR+'"><span>secondes</span><b id="stv-tot"></b></div>'
@@ -29311,7 +29335,7 @@ a.pp-btn{text-decoration:none;display:inline-block;}
     };
   };
   window.stSaveVideo=function(){ if(!ST.p) return; var id=''+ST.p.id; stSave();
-    var e=lsObj(PRET_K)[id]; if(!e || JSON.stringify(e.slides)!==JSON.stringify(ST.slides)) return;   /* enregistrement refusé : on reste dans le studio */
+    var e=lsObj(PRET_K)[id]; if(!e || JSON.stringify(e[stKey()])!==JSON.stringify(ST.slides)) return;   /* enregistrement refusé : on reste dans le studio */
     stClose(); window.stVideo(encodeURIComponent(id)); };
   window.stVideoOrig=function(eid){ var id=decodeURIComponent(eid); if(!stAdm(id)) return; if(!confirm('Revenir à la vidéo d’origine ? La vidéo refaite ne sera plus affichée dans le post.')) return;
     var all=lsObj(PRET_K); if(all[id] && all[id].video){ delete all[id].video; delete all[id].video_s; delete all[id].video_le; all[id].maj=new Date().toISOString(); try{ localStorage.setItem(PRET_K, JSON.stringify(all)); }catch(e){} }
@@ -29320,11 +29344,12 @@ a.pp-btn{text-decoration:none;display:inline-block;}
   window.stVideoHtml=function(p, G){
     if(!p) return ''; var ov={}; try{ ov=lsObj(PRET_K)[''+p.id]||{}; }catch(e){}
     var url=ov.video||p.video_url; if(!url) return '';
-    var eid=encodeURIComponent(''+p.id), peut=false; try{ var o=stSlidesAny(p); peut=!!(G && o && o.slides && o.slides.length && vidMime()); }catch(e){}
+    var eid=encodeURIComponent(''+p.id), peut=false, VS=null, carr=false; try{ VS=stVSlides(p); var o=VS||stSlidesAny(p); peut=!!(G && o && o.slides && o.slides.length && vidMime()); carr=!VS && !o.vid && o.slides.some(function(s){ return fmtOf(s)!=='story'; }); }catch(e){}
     return '<div class="cx-sec">Vidéo'+(p.tiktok?' TikTok':'')+(ov.video?' <span class="cx-mod">(refaite'+(ov.video_le?' le '+(''+ov.video_le).slice(8,10)+'/'+(''+ov.video_le).slice(5,7):'')+(ov.par?' par '+esc(ov.par):'')+')</span>':'')+'</div>'
       +'<div class="cx-vid"><video src="'+esc(url)+'" controls preload="metadata" playsinline></video></div>'
       +'<div class="cx-vis-acts"><a class="cx-btn" href="'+esc(url)+'" download target="_blank" rel="noopener">⬇ Télécharger la vidéo</a>'
-      +(peut?'<button class="cx-btn" onclick="stVideo(\''+eid+'\')" title="Remonte la vidéo à partir des images du post (celles du studio si vous les avez modifiées)">🎬 Refaire la vidéo avec les images</button>':'')
+      +((G&&VS)?'<button class="cx-btn cx-main" onclick="stOpen(\''+eid+'\',\'v\')" title="Ouvre les écrans de cette vidéo dans le studio : corriger un texte, changer l’ordre, la durée, ajouter ou supprimer un écran">🎨 Modifier les écrans de la vidéo</button>':'')
+      +(peut?'<button class="cx-btn" onclick="stVideo(\''+eid+'\')" title="'+(VS?'Remonte la vidéo à partir de ses écrans (ceux du studio si vous les avez modifiés)':(carr?'Monte une NOUVELLE vidéo avec les slides du carrousel. Ce n’est pas la vidéo ci-dessus : ses écrans ne sont pas dans l’app.':'Remonte la vidéo à partir des images du post (celles du studio si vous les avez modifiées)'))+'">'+(VS?'🎬 Refaire la vidéo':(carr?'🎬 Faire une vidéo avec les slides du carrousel':'🎬 Refaire la vidéo avec les images'))+'</button>':'')
       +((G && ov.video && p.video_url)?'<button class="cx-btn" onclick="stVideoOrig(\''+eid+'\')">↺ Vidéo d’origine</button>':'')+'</div>';
   };
   window.stExportCur=function(btn){ var t=btn.textContent, i=0, L=ST.slides; btn.disabled=true; (function one(){ if(i>=L.length){ btn.textContent=t; btn.disabled=false; return; } btn.textContent='⬇ '+(i+1)+'/'+L.length+'…'; renderPng(L[i]).then(function(url){ var a=document.createElement('a'); a.href=url; a.download=(ST.p.id||'visuel')+'-'+(i+1)+'.png'; document.body.appendChild(a); a.click(); a.remove(); i++; setTimeout(one,500); }).catch(function(e){ if(window.toast) toast('✗ Export impossible : '+(e&&e.message||e)); btn.textContent=t; btn.disabled=false; }); })(); };
