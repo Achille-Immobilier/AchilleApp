@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="ach-version" content="v13.04">
+<meta name="ach-version" content="v13.05">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <!-- v12.65 : l'application s'installe sur l'écran d'accueil (icône + plein écran). Pas de service worker : aucune copie en cache. -->
 <script>/* le fichier « manifest » (Android) n'est déclaré que sur téléphone ou tablette : sur ordinateur, strictement rien ne change, pas même l'icône « installer » du navigateur */
@@ -1861,7 +1861,7 @@ document.addEventListener('DOMContentLoaded',function(){ window.numFmtAll(); });
     </div>
   </div>
   </div>
-  <div class="logo-ver app-ver">Achille App — v13.04</div>
+  <div class="logo-ver app-ver">Achille App — v13.05</div>
 </aside>
 <div id="mob-bk" onclick="mobNav(false)"></div>
 <button class="sidebar-toggle" id="sidebar-toggle" onclick="toggleSidebar()" title="Réduire la barre latérale">‹</button>
@@ -15055,7 +15055,7 @@ window.downloadProspection=function(){var url=_prospBlobUrl();var a=document.cre
     try{ _it_boot(); }catch(e){}   /* v12.52 */
     var ov=document.getElementById('ach-login-overlay'); if(ov) ov.classList.add('ach-hidden');
     var ub=document.getElementById('ach-userbar'); if(ub) ub.style.display='none';
-    var verEl=document.querySelector('.logo-ver'); if(verEl) verEl.textContent='v13.04';
+    var verEl=document.querySelector('.logo-ver'); if(verEl) verEl.textContent='v13.05';
     flag('Synchronis\u00e9');
     // fin de l'init : on autorise la journalisation des actions
     setTimeout(function(){ installInterceptor._init=false; }, 1500);
@@ -20299,7 +20299,7 @@ window.ACH_PDF={edl:"data:application/pdf;base64,JVBERi0xLjcKJcK1wrYKJSBXcml0dGV
      il fonctionne tout de suite et quelle que soit la version ouverte chez les collègues.
      Seuls les changements de STATUT et de SUIVI n'étaient datés nulle part : ils sont tracés à partir
      d'aujourd'hui dans r.evo, au moment où quelqu'un les fait (jamais de reprise des anciennes fiches). */
-  var PGN_JOURS=7, PGN_MAX=8, PGN_K='achille_pgn_vu_';   /* PGN_K : local à l'appareil, jamais synchronisé */
+  var PGN_JOURS=7, PGN_MAX=8, PGN_ACT=3, PGN_K='achille_pgn_vu_';   /* PGN_K : local à l'appareil, jamais synchronisé */
   /* les suivis qui remontent ; « Pas de réponse » et « Message laissé » sont du quotidien, pas une évolution */
   var PGN_SUIVI={verbal:'🗣️', visite:'🤝', mandat:'🎉', relance:'📞', 'refus-rel':'↩️', refus:'✕'};
   function pgEvo(r, c, de, vers){
@@ -20383,8 +20383,9 @@ window.ACH_PDF={edl:"data:application/pdf;base64,JVBERi0xLjcKJcK1wrYKJSBXcml0dGV
     if(j!==auj && j!==hier){ try{ jl=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',weekday:'long'}).format(d); }catch(x){ jl=j.slice(8,10)+'/'+j.slice(5,7); } }
     return [jl,hm].filter(Boolean).join(' ')||(j===auj?'aujourd’hui':'');
   }
-  function pgnLigne(e, auj, hier){
-    var ic='', lab='', det='', r=e.r, clic=r? "pipeOuvrir('pige','"+esc(r.id)+"')" : "navTo('pige')";
+  /* une action = son pictogramme, son libellé, son détail */
+  function pgnAct(e){
+    var ic='', lab='', det='', r=e.r;
     if(e.k==='baisse'||e.k==='hausse'){ ic=e.k==='baisse'?'📉':'📈'; lab=e.k==='baisse'?'Baisse de prix':'Hausse de prix';
       det='<s>'+pgnEur(e.de)+'</s> → <b>'+pgnEur(e.vers)+'</b> <span class="pgn-'+(e.k==='baisse'?'bas':'haut')+'">'+pgnPct(e.de,e.vers)+'</span>'; }
     else if(e.k==='statut'){ var sd=pgStatutDef(e.vers); ic=sd.ico; lab='Statut'; det=esc(pgStatutDef(e.de).label)+' → <b>'+esc(sd.label)+'</b>'; }
@@ -20396,26 +20397,43 @@ window.ACH_PDF={edl:"data:application/pdf;base64,JVBERi0xLjcKJcK1wrYKJSBXcml0dGV
     else if(e.k==='com'){ ic='💬'; lab='Commentaire'; var tx=e.txt.replace(/\s+/g,' ').trim(); det='« '+esc(tx.length>140? tx.slice(0,139)+'…' : tx)+' »'; }
     else if(e.k==='nouv'){ ic='🆕'; lab='Nouvelle fiche'; var px=parseFloat(r.prix)||0, sl=(r.src&&r.src!=='manuel')? pgSrcLbl(r.src) : ''; det=[px?pgnEur(px):'', esc(sl)].filter(Boolean).join(' · '); }
     else if(e.k==='nouvN'){ ic='🆕'; lab=e.n+' nouvelles fiches'; det='ajoutées à la pige'; }
-    var bas=r? esc(pgnBien(r)) : 'Ouvrir la pige pour les voir';
-    var qq=[esc(e.qui||''), esc(pgnQuand(e, auj, hier))].filter(Boolean).join(' · ');
-    return '<div class="pgn-ev'+(e.neuf?' neuf':'')+'" onclick="'+clic+'" title="'+(r?'Ouvrir la fiche':'Ouvrir la pige')+'"><span class="pgn-ic">'+ic+'</span>'
-      +'<div class="pgn-tx"><div class="pgn-l"><b>'+esc(lab)+'</b>'+(det?' · '+det:'')+'</div><div class="pgn-f">'+bas+'</div></div>'
-      +'<span class="pgn-q">'+qq+'</span></div>';
+    return {ic:ic, lab:lab, det:det};
+  }
+  /* v13.05 (Laurent 07/12) : UNE LIGNE PAR FICHE. Toutes les actions de la semaine sur une même fiche — quelle que soit la
+     personne — sont réunies dans la ligne, la plus récente en premier, chacune avec son auteur et son heure. */
+  function pgnGroupes(L){
+    var G=[], par={};
+    L.forEach(function(e){   /* L est déjà triée du plus récent au plus ancien */
+      var g=(e.r&&e.r.id)? par[e.r.id] : null;
+      if(!g){ g={r:e.r, t:e.t, ev:[], neuf:false}; G.push(g); if(e.r&&e.r.id) par[e.r.id]=g; }
+      g.ev.push(e); if(e.neuf) g.neuf=true;
+    });
+    return G;
+  }
+  function pgnLigne(g, auj, hier){
+    var r=g.r, clic=r? "pipeOuvrir('pige','"+esc(r.id)+"')" : "navTo('pige')", vus=g.ev.slice(0,PGN_ACT), reste=g.ev.length-vus.length, qPrec=null;
+    var lignes=vus.map(function(e){ var a=pgnAct(e), qq=[esc(e.qui||''), esc(pgnQuand(e, auj, hier))].filter(Boolean).join(' · ');
+      var montre=(qq!==qPrec); qPrec=qq;   /* même personne à la même minute : on ne répète pas */
+      return '<div class="pgn-a"><div class="pgn-l"><b>'+esc(a.lab)+'</b>'+(a.det?' · '+a.det:'')+'</div><span class="pgn-q'+(e.neuf?' neuf':'')+'">'+(montre?qq:'')+'</span></div>'; }).join('');
+    if(reste>0) lignes+='<div class="pgn-a"><div class="pgn-l pgn-autres">+ '+reste+' autre'+(reste>1?'s':'')+' action'+(reste>1?'s':'')+' cette semaine</div></div>';
+    return '<div class="pgn-ev'+(g.neuf?' neuf':'')+'" onclick="'+clic+'" title="'+(r?'Ouvrir la fiche':'Ouvrir la pige')+'"><span class="pgn-ic">'+pgnAct(g.ev[0]).ic+'</span>'
+      +'<div class="pgn-tx">'+lignes+'<div class="pgn-f">'+(r? esc(pgnBien(r)) : 'Ouvrir la pige pour les voir')+'</div></div></div>';
   }
   window.pgnHtml=function(){
     try{
       if(window.achCan && !achCan('pige','view')) return '';
       if(window.ACH_USER && ACH_USER.key==='public') return '';
-      var L=pgnEvents(), since=pgnDepuis(), n=0, auj=achDayFR(), hier=pgnJour(Date.now()-864e5);
-      L.forEach(function(e){ e.neuf=(!e.moi && (e.tn||e.t)>since); if(e.neuf) n++; });
+      var L=pgnEvents(), since=pgnDepuis(), auj=achDayFR(), hier=pgnJour(Date.now()-864e5);
+      L.forEach(function(e){ e.neuf=(!e.moi && (e.tn||e.t)>since); });
+      var G=pgnGroupes(L), n=G.filter(function(g){ return g.neuf; }).length;
       var h='<div class="pgn-hd"><span class="pgn-t">Du nouveau sur la pige</span>'+(n?'<span class="pgn-n">'+n+' depuis votre dernière visite</span>':'')
         +'<span class="pgn-go" onclick="navTo(\'pige\')">Ouvrir la pige ›</span></div>';
-      if(!L.length) return '<div class="pgn" id="pgn-dash">'+h+'<div class="pgn-vide">Rien de nouveau sur la pige cette semaine.</div></div>';
-      var vus=window._pgnTout? L : L.slice(0,PGN_MAX), last='';
-      vus.forEach(function(e){ var j=pgnJour(e.t), g=(j===auj)?'Aujourd’hui':(j===hier)?'Hier':'Plus tôt cette semaine';
-        if(g!==last){ h+='<div class="pgn-grp">'+g+'</div>'; last=g; }
-        h+=pgnLigne(e, auj, hier); });
-      if(L.length>PGN_MAX){ var reste=L.length-PGN_MAX, nr=L.slice(PGN_MAX).filter(function(e){ return e.neuf; }).length;
+      if(!G.length) return '<div class="pgn" id="pgn-dash">'+h+'<div class="pgn-vide">Rien de nouveau sur la pige cette semaine.</div></div>';
+      var vus=window._pgnTout? G : G.slice(0,PGN_MAX), last='';
+      vus.forEach(function(g){ var j=pgnJour(g.t), t=(j===auj)?'Aujourd’hui':(j===hier)?'Hier':'Plus tôt cette semaine';
+        if(t!==last){ h+='<div class="pgn-grp">'+t+'</div>'; last=t; }
+        h+=pgnLigne(g, auj, hier); });
+      if(G.length>PGN_MAX){ var reste=G.length-PGN_MAX, nr=G.slice(PGN_MAX).filter(function(g){ return g.neuf; }).length;
         h+='<div class="pgn-plus" onclick="pgnTout()">'+(window._pgnTout? 'Réduire ▴' : 'Afficher '+(reste>1?'les '+reste+' autres':'l’autre')+(nr?' (dont '+nr+' depuis votre dernière visite)':'')+' ▾')+'</div>'; }
       return '<div class="pgn" id="pgn-dash">'+h+'</div>';
     }catch(e){ window.achErr&&achErr(e); return ''; }
@@ -20424,7 +20442,7 @@ window.ACH_PDF={edl:"data:application/pdf;base64,JVBERi0xLjcKJcK1wrYKJSBXcml0dGV
 })();
 </script>
 <style>
-/* ══ v13.04 : « Du nouveau sur la pige » sur l'accueil (fil d'actualité) ══ */
+/* ══ v13.04 : « Du nouveau sur la pige » sur l'accueil (fil d'actualité) · v13.05 : une ligne par fiche ══ */
 .pgn{background:#fff;border:1px solid var(--border);border-radius:12px;margin:0 0 14px;overflow:hidden;font-family:'Jost',sans-serif;box-shadow:var(--shadow);}
 .pgn-hd{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;padding:9px 16px;border-bottom:1px solid #f1ece4;}
 .pgn-t{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:600;color:var(--terra);}
@@ -20433,21 +20451,23 @@ window.ACH_PDF={edl:"data:application/pdf;base64,JVBERi0xLjcKJcK1wrYKJSBXcml0dGV
 .pgn-go:hover,.pgn-plus:hover{text-decoration:underline;}
 .pgn-vide{padding:16px;color:var(--gris-2);font-size:13px;}
 .pgn-grp{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--gris-2);font-weight:600;padding:8px 16px 4px;background:#faf7f2;border-bottom:1px solid #f1ece4;}
-.pgn-ev{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:8px 16px;border-bottom:1px solid #f1ece4;cursor:pointer;font-size:13.5px;color:var(--noir);}
+.pgn-ev{display:grid;grid-template-columns:32px minmax(0,1fr);gap:2px 12px;align-items:center;padding:8px 16px;border-bottom:1px solid #f1ece4;cursor:pointer;font-size:13.5px;color:var(--noir);}
 .pgn-ev:hover{background:#faf7f2;}
 .pgn-ic{width:32px;height:32px;border-radius:50%;background:#faf7f2;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:15px;position:relative;}
 .pgn-ev.neuf .pgn-ic::after{content:"";position:absolute;top:-2px;right:-2px;width:10px;height:10px;border-radius:50%;background:var(--terra);border:2px solid #fff;}
 .pgn-tx{min-width:0;}
-.pgn-l{overflow-wrap:anywhere;} .pgn-l b{font-weight:600;} .pgn-l s{color:var(--gris-2);}
+.pgn-a{display:flex;align-items:baseline;gap:2px 14px;} .pgn-a + .pgn-a{margin-top:3px;}
+.pgn-l{overflow-wrap:anywhere;flex:1;min-width:0;} .pgn-autres{color:var(--gris-2);font-size:12.5px;} .pgn-l b{font-weight:600;} .pgn-l s{color:var(--gris-2);}
 .pgn-f{font-size:12px;color:var(--gris-2);overflow-wrap:anywhere;}
-.pgn-q{font-size:12px;color:var(--gris-2);white-space:nowrap;font-variant-numeric:tabular-nums;}
+.pgn-q{font-size:12px;color:var(--gris-2);white-space:nowrap;font-variant-numeric:tabular-nums;} .pgn-q.neuf{color:var(--terra);font-weight:600;}
 .pgn-bas{color:#2e6e50;font-weight:600;} .pgn-haut{color:var(--rouge);font-weight:600;}
 .pgn-plus{padding:8px 16px;text-align:center;color:var(--terra);font-size:12.5px;font-weight:600;cursor:pointer;background:#faf7f2;}
 .pgn > :last-child{border-bottom:none;}
 @media (max-width:880px){
   .pgn-hd{padding:9px 12px;} .pgn-grp{padding:8px 12px 4px;}
-  .pgn-ev{grid-template-columns:32px minmax(0,1fr);padding:9px 12px;}
-  .pgn-q{grid-column:2;white-space:normal;}
+  .pgn-ev{padding:9px 12px;align-items:start;}
+  .pgn-a{flex-direction:column;gap:0;} .pgn-a + .pgn-a{margin-top:6px;}
+  .pgn-q{white-space:normal;}
   .pgn-go{margin-left:0;}
 }
 </style>
