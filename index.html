@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="ach-version" content="v13.01">
+<meta name="ach-version" content="v13.02">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <!-- v12.65 : l'application s'installe sur l'écran d'accueil (icône + plein écran). Pas de service worker : aucune copie en cache. -->
 <script>/* le fichier « manifest » (Android) n'est déclaré que sur téléphone ou tablette : sur ordinateur, strictement rien ne change, pas même l'icône « installer » du navigateur */
@@ -1861,7 +1861,7 @@ document.addEventListener('DOMContentLoaded',function(){ window.numFmtAll(); });
     </div>
   </div>
   </div>
-  <div class="logo-ver app-ver">Achille App — v13.01</div>
+  <div class="logo-ver app-ver">Achille App — v13.02</div>
 </aside>
 <div id="mob-bk" onclick="mobNav(false)"></div>
 <button class="sidebar-toggle" id="sidebar-toggle" onclick="toggleSidebar()" title="Réduire la barre latérale">‹</button>
@@ -15055,7 +15055,7 @@ window.downloadProspection=function(){var url=_prospBlobUrl();var a=document.cre
     try{ _it_boot(); }catch(e){}   /* v12.52 */
     var ov=document.getElementById('ach-login-overlay'); if(ov) ov.classList.add('ach-hidden');
     var ub=document.getElementById('ach-userbar'); if(ub) ub.style.display='none';
-    var verEl=document.querySelector('.logo-ver'); if(verEl) verEl.textContent='v13.01';
+    var verEl=document.querySelector('.logo-ver'); if(verEl) verEl.textContent='v13.02';
     flag('Synchronis\u00e9');
     // fin de l'init : on autorise la journalisation des actions
     setTimeout(function(){ installInterceptor._init=false; }, 1500);
@@ -29593,11 +29593,15 @@ details.cx-more{margin-top:8px;} details.cx-more>summary{font-size:11.5px;color:
   window.cxNetEdit=function(k,ta){ var rid=CX.rid, v=ta.value; clearTimeout(_saveT); _saveT=setTimeout(function(){ var p=prop(rid); var orig=p?(''+(p[k]||'')):''; if(v===orig) pdel(rid,'t_'+k); else pset(rid,(function(){ var o={}; o['t_'+k]=v; return o; })()); },600); };
   window.cxNetReset=function(k){ pdel(CX.rid,'t_'+k); cxRefresh(); };
   function progHtml(p, rid){
-    var s=pst(rid), v=s.prog||(p&&p.horaire||'').slice(0,16);
+    var s=pst(rid), _adv=(''+((p&&p.horaire)||'')).slice(0,16), _advOk=/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(_adv)&&_adv.slice(0,10)>=calToday();
+    var v=s.prog||(_advOk?_adv:'');   /* v13.02 : un horaire conseillé déjà passé n'est plus pré-rempli */
     /* v13.01 : l'équipe voit la date prévue et la personne qui publie (lecture seule) */
     if(!isGerant()) return s.prog?'<div class="cx-prog cx-prog-ro" style="margin-top:10px">📅 Prévu le <b>'+esc(fdt(s.prog))+'</b> — publié par <b>'+esc(calQui(calPubKey(s.pubpar)).nom)+'</b>'+(calPubKey(s.pubpar)===uKey()?'<span class="cx-lock">(vous : un rappel s’affichera ce jour-là)</span>':'')+'</div>':'';
     var o=(CX&&CX.kind==='cav')?cavById(CX.id):null, nk=netOf(p,o), _pp=calPubKey(s.pubpar);
-    return '<div class="cx-prog" style="margin-top:10px">📅 Prévu le <input type="datetime-local" value="'+esc(v)+'" onchange="cxProg(this.value)">'+(p&&p.horaire&&!s.prog?'<span class="cx-lock">(horaire conseillé par Claude — choisissez une date pour l’inscrire au calendrier)</span>':'')+'</div>'
+    return '<div class="cx-prog" style="margin-top:10px">📅 Prévu le <input type="datetime-local" value="'+esc(v)+'" onchange="cxProg(this.value)">'
+        +'<span id="cx-prog-etat">'+(s.prog?'<span class="cx-lock">✓ inscrit au calendrier</span>'
+          :(_advOk?'<button class="cx-btn cx-main" id="cx-prog-ok" onclick="cxProgOk()" title="Enregistrer cet horaire : le post entre au calendrier et un rappel est créé">✓ Inscrire au calendrier</button><span class="cx-lock">horaire conseillé par Claude, pas encore enregistré</span>'
+          :'<span class="cx-lock">'+(_adv?'l’horaire conseillé par Claude est passé — ':'')+'choisissez une date pour l’inscrire au calendrier</span>'))+'</span></div>'
       +'<div class="cx-prog" style="margin-top:8px">👤 Publié par <select class="cx-sel" id="cx-pubpar" onchange="cxPubPar(this.value)"><option value="">Laurent (moi)</option>'+redacteurs().map(function(r){ return '<option value="'+r.u+'"'+(r.u===_pp?' selected':'')+'>'+esc(r.full)+'</option>'; }).join('')+'</select><span class="cx-lock">('+(s.prog?'rappel le jour prévu, pour vous'+(_pp?' et pour '+esc(calQui(_pp).nom):''):'un rappel sera créé dès qu’une date est choisie')+')</span></div>'
       +'<div class="cx-prog" style="margin-top:8px">📲 Réseau principal <select class="cx-sel" onchange="cxNet(this.value)">'+ORDER.map(function(k){ return '<option value="'+k+'"'+(k===nk?' selected':'')+'>'+esc(NETS[k][0])+'</option>'; }).join('')+'</select><span class="cx-lock">(bouton « Ouvrir » et réseaux cochés à la publication)</span></div>';
   }
@@ -29605,7 +29609,10 @@ details.cx-more{margin-top:8px;} details.cx-more>summary{font-size:11.5px;color:
   /* v12.15 : une carte d'équipe sans fiche de Claude a quand même son studio (clé = la carte) */
   window.cxPseudo=function(id){ id=''+id; var o=cavById(id)||cavFor(id); if(!o) return null; var sg=o.sugg||{};
     return Object.assign({},sg,{id:''+(o.src||o.id), titre:o.titre||sg.titre||'', texte:o.texte||sg.texte||'', reseau:netOf(null,o), theme:o.theme||sg.theme||''}); };
-  window.cxProg=function(v){ pset(CX.rid,{prog:v||''}); if(window.toast) toast(v?('📅 Prévu le '+fdt(v)+' · rappel créé'):'📅 Date retirée'); };
+  window.cxProg=function(v){ pset(CX.rid,{prog:v||''}); if(window.toast) toast(v?('📅 Prévu le '+fdt(v)+' · rappel créé'):'📅 Date retirée');
+    try{ var _e=document.getElementById('cx-prog-etat'); if(_e) _e.innerHTML='<span class="cx-lock">'+(v?'✓ inscrit au calendrier':'date retirée — le post n’est plus au calendrier')+'</span>'; }catch(e){} };   /* v13.02 : la mention suit, sans redessiner la fiche pendant la saisie */
+  /* v13.02 : accepter l'horaire conseillé en un clic */
+  window.cxProgOk=function(){ var rid=CX.rid, p=prop(rid), a=(''+((p&&p.horaire)||'')).slice(0,16); if(!rid||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(a)) return; window.cxProg(a); try{ if(pst(rid).prog===a) cxRefresh(); }catch(e){} };
   function netChips(cur,fn,arg){ return '<span class="cx-nets" title="Cochez tous les réseaux où le post est publié">'+ORDER.map(function(k){ var on=cur.indexOf(k)>=0; return '<label class="cx-netc'+(on?' on':'')+'" style="--nc:'+NETS[k][1]+'"><input type="checkbox"'+(on?' checked':'')+' onchange="'+fn+'('+(arg?'\''+esc(arg)+'\',':'')+'\''+k+'\',this)">'+NETS[k][0]+'</label>'; }).join('')+'</span>'; }
   function pubSel(p,o){ return netChips(selNets(p,o),'cxPubNetT',''); }
   /* v12.10 (Laurent) : bouton « 📣 Publié ▾ » qui déroule les réseaux du post à cocher, puis « Valider » */
@@ -30359,27 +30366,35 @@ details.cx-more{margin-top:8px;} details.cx-more>summary{font-size:11.5px;color:
     m=document.createElement('div'); m.className='modal-overlay'; m.id='modal-cxcal';
     m.innerHTML='<div class="modal cxc-m" style="width:460px;"><button class="modal-close" onclick="closeModal(\'modal-cxcal\')">x</button><div class="modal-title">📅 Dater un post</div><div id="cxc-m-body"></div></div>';
     document.body.appendChild(m); return m; }
-  function calOpen(rid, iso){
+  function calOpen(rid, iso, apres){
     if(!isAdmin()) return;
     var posts=calPosts(), x=rid?posts.filter(function(p){ return p.rid===rid; })[0]:null, cand=posts.filter(function(p){ return !p.prog; });
     if(rid&&!x) return;
     if(!rid&&!cand.length){ if(window.toast) toast('Aucun post à dater : validez d’abord une idée (✅), elle apparaîtra dans « Validés, à dater »'); return; }
     calModal();
     var src=x||cand[0], d=(x&&x.prog.slice(0,10))||iso||calToday(), tm=(x&&x.prog.slice(11,16))||(''+src.hor).slice(11,16)||'18:00';
-    var h='';
+    /* v13.02 : post sans date + horaire conseillé à venir → on le propose (date ET heure) */
+    var _hc=(''+((x&&x.hor)||'')).slice(0,16), conseil=!!(x&&!x.prog&&!iso&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(_hc)&&_hc.slice(0,10)>=calToday());
+    if(conseil){ d=_hc.slice(0,10); tm=_hc.slice(11,16); }
+    var h=apres?'<div class="cxc-m-ok">✅ Post validé. Choisissez sa date maintenant, ou plus tard depuis l’onglet « 📅 Calendrier ».</div>':'';
     if(x) h+='<div class="cxc-m-tt"><i style="background:'+NETS[x.net][1]+'"></i>'+esc(NETS[x.net][0])+' — '+esc(x.titre)+'</div>';
     else h+='<div class="form-group"><label class="form-label">Post</label><select class="form-input" id="cxc-m-rid">'+cand.map(function(p){ return '<option value="'+esc(p.rid)+'">'+esc((p.st==='valide'?'✅ ':'💡 ')+NETS[p.net][0]+' — '+p.titre.slice(0,70))+'</option>'; }).join('')+'</select></div>';
     h+='<div class="cxc-m-2"><div class="form-group"><label class="form-label">Date</label><input class="form-input" type="date" id="cxc-m-d" value="'+esc(d)+'"></div>'
       +'<div class="form-group"><label class="form-label">Heure</label><input class="form-input" type="time" id="cxc-m-t" value="'+esc(tm)+'"></div></div>'
       +'<div class="form-group"><label class="form-label">Publié par</label><select class="form-input" id="cxc-m-p"><option value="">Laurent (moi)</option>'+redacteurs().map(function(r){ return '<option value="'+r.u+'"'+((x&&x.par===r.u)?' selected':'')+'>'+esc(r.full)+'</option>'; }).join('')+'</select>'
-      +'<div class="cxc-m-note">Le jour prévu, un rappel s’affiche pour vous'+' et pour la personne choisie, jusqu’à ce que le post soit marqué « 📣 Publié ».</div></div>'
+      +'<div class="cxc-m-note">'+(conseil?'Date proposée : l’horaire conseillé par Claude. ':'')+'Le jour prévu, un rappel s’affiche pour vous'+' et pour la personne choisie, jusqu’à ce que le post soit marqué « 📣 Publié ».</div></div>'
       +'<div class="modal-actions">'
-      +(x?'<button class="btn btn-outline" onclick="cxCalVoir(\''+calRid(x.rid)+'\')">Ouvrir le post</button>':'')
+      +(apres?'<button class="btn btn-outline" id="cxc-m-tard" onclick="closeModal(\'modal-cxcal\')">Plus tard</button>':'')
+      +(x&&!apres?'<button class="btn btn-outline" onclick="cxCalVoir(\''+calRid(x.rid)+'\')">Ouvrir le post</button>':'')
       +(x&&x.prog?'<button class="btn btn-outline" onclick="cxCalSans(\''+calRid(x.rid)+'\')">Retirer la date</button>':'')
       +'<button class="btn btn-terra" onclick="cxCalOk(\''+(x?calRid(x.rid):'')+'\')">Enregistrer</button></div>';
     document.getElementById('cxc-m-body').innerHTML=h;
     openModal('modal-cxcal');
   }
+  function calApresValid(rid){ if(!isAdmin()) return; rid=''+rid;
+    setTimeout(function(){ try{ var x=calPosts().filter(function(p){ return p.rid===rid; })[0]; if(x && !x.prog && x.st==='valide') calOpen(rid, '', true); }catch(e){ window.achErr&&achErr(e); } }, 90); }
+  if(typeof window.idjAct==='function'){ var _iaC=window.idjAct; window.idjAct=function(eid, act){ var r=_iaC.apply(this,arguments); if(act==='val'){ try{ calApresValid(decodeURIComponent(eid)); }catch(e){} } return r; }; }
+  if(typeof window.cavStatut==='function'){ var _csV=window.cavStatut; window.cavStatut=function(id, st){ var r=_csV.apply(this,arguments); if(st==='valide'){ try{ calApresValid(rootId('cav',''+id)); }catch(e){} } return r; }; }
   window.cxCalPost=function(r){ var rid=decodeURIComponent(r); if(!isAdmin()){ window.cxCalVoir(r); return; } calOpen(rid); };
   window.cxCalDay=function(iso){ calOpen('', iso); };
   window.cxCalVoir=function(r){ var rid=decodeURIComponent(r), x=calPosts().filter(function(p){ return p.rid===rid; })[0]; try{ closeModal('modal-cxcal'); }catch(e){} if(x){ try{ commSwitch('mix'); }catch(e){} cxOpen(x.kind==='cav'?'cav':'sugg', x.id); } };
@@ -30475,6 +30490,8 @@ body:not(.cx-lecture) .cxc-day:hover{background:#fdf8f4;}
 .cxc-m-tt i{width:9px;height:9px;border-radius:50%;flex:none;}
 .cxc-m-2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
 .cxc-m-note{font-size:11.5px;color:var(--gris-2);line-height:1.45;margin-top:6px;}
+.cxc-m-ok{font-size:13px;color:#2e6e50;background:#f1f7f2;border:1px solid #b9d2c0;border-radius:8px;padding:8px 10px;margin:0 0 14px;line-height:1.4;}
+#cx-prog-etat{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;}
 .cxc-m .modal-actions{flex-wrap:wrap;}
 /* onglet « 📅 Calendrier » : liste « À venir » (modèle Publications) au-dessus de la grille ; ligne de résumé dans « Idées & Posts à venir » */
 .cxa{max-width:1500px;margin:0 auto 16px;background:#fff;border:1px solid var(--border);border-radius:14px;box-shadow:0 2px 12px rgba(0,0,0,.04);font-family:'Jost',sans-serif;overflow:hidden;}
