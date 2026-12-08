@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="ach-version" content="v13.09">
+<meta name="ach-version" content="v13.10">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <!-- v12.65 : l'application s'installe sur l'écran d'accueil (icône + plein écran). Pas de service worker : aucune copie en cache. -->
 <script>/* le fichier « manifest » (Android) n'est déclaré que sur téléphone ou tablette : sur ordinateur, strictement rien ne change, pas même l'icône « installer » du navigateur */
@@ -1861,7 +1861,7 @@ document.addEventListener('DOMContentLoaded',function(){ window.numFmtAll(); });
     </div>
   </div>
   </div>
-  <div class="logo-ver app-ver">Achille App — v13.09</div>
+  <div class="logo-ver app-ver">Achille App — v13.10</div>
 </aside>
 <div id="mob-bk" onclick="mobNav(false)"></div>
 <button class="sidebar-toggle" id="sidebar-toggle" onclick="toggleSidebar()" title="Réduire la barre latérale">‹</button>
@@ -5228,7 +5228,7 @@ table.es-t td.del button{border:none;background:none;color:var(--gris-2);cursor:
 </div>
 <div class="modal-actions" style="flex-shrink:0;margin-top:12px;"><button class="btn btn-outline" onclick="closeModal('modal-loc')">Annuler</button><button class="btn btn-terra" onclick="locSaveForm()">Enregistrer la location</button></div></div></div>
 
-<div class="modal-overlay" id="modal-postit"><div class="modal"><button class="modal-close" onclick="closeModal('modal-postit')">x</button><div class="modal-title" id="pi-modal-title">Nouveau post-it</div><div class="form-group"><label class="form-label">Colonne</label><select class="form-select" id="pi-col-sel" onchange="piColFields()"><option value="produits">Produits</option><option value="clients">Clients</option></select></div><div class="form-group"><label class="form-label">Couleur / Priorite</label><div style="display:flex;gap:8px;"><div class="pi-color-choice active" data-color="hot" onclick="piSelColor(this)" style="background:#fffbe0;"><div style="width:20px;height:20px;border-radius:4px;background:var(--hot);border:1.5px solid var(--hot-d);margin:0 auto 4px;"></div>Hot</div><div class="pi-color-choice" data-color="todo" onclick="piSelColor(this)" style="background:#eaf3fc;"><div style="width:20px;height:20px;border-radius:4px;background:var(--todo);border:1.5px solid var(--todo-d);margin:0 auto 4px;"></div>To do</div><div class="pi-color-choice" data-color="ff" onclick="piSelColor(this)" style="background:#fdf0f3;"><div style="width:20px;height:20px;border-radius:4px;background:var(--ff);border:1.5px solid var(--ff-d);margin:0 auto 4px;"></div>F&amp;F</div></div></div><input type="hidden" id="pi-ref" value=""><div id="pi-fg-cli" style="display:none;"><div class="form-row"><div class="form-group"><label class="form-label">Nom et prénom du client <span style="color:var(--terra);">*</span> <span style="font-weight:400;color:var(--gris-2);">(interne)</span></label><input class="form-input" id="pi-cli" type="text" placeholder="Ex : Jean Charpentier"></div><div class="form-group"><label class="form-label">Identité affichée <span style="color:var(--terra);">*</span> <span style="font-weight:400;color:var(--gris-2);">(tableau &amp; écran Agence)</span></label><input class="form-input" id="pi-cli-pub" type="text" placeholder="Ex : M. C."></div></div></div><div id="pi-fg-prod" style="display:none;"><div class="form-group"><label class="form-label">Fiche de pige <span style="font-weight:400;color:var(--gris-2);">(relier le post-it à une fiche existante — remplit les champs)</span></label><div style="position:relative;"><input class="form-input" id="pi-pige-q" type="text" autocomplete="off" placeholder="Tapez une adresse ou un vendeur de la pige…" oninput="piPigeAC(this.value)" onblur="setTimeout(piPigeHide,180)"><div id="pi-pige-list" style="display:none;position:absolute;top:100%;left:0;right:0;z-index:40;background:#fff;border:1px solid var(--beige-3);border-radius:0 0 7px 7px;max-height:190px;overflow-y:auto;box-shadow:0 8px 20px rgba(0,0,0,.12);"></div></div><input type="hidden" id="pi-pige-id" value=""><div id="pi-pige-link" style="display:none;margin-top:5px;font-size:12.5px;"></div></div><div class="form-row"><div class="form-group"><label class="form-label">Nom et prénom du vendeur <span style="color:var(--terra);">*</span> <span style="font-weight:400;color:var(--gris-2);">(interne)</span></label><input class="form-input" id="pi-vendeur" type="text" placeholder="Ex : Anne Lefort"></div><div class="form-group" style="position:relative;"><label class="form-label">Adresse du bien <span style="color:var(--terra);">*</span> <span style="font-weight:400;color:var(--gris-2);">(interne)</span></label><input class="form-input" id="pi-adresse" type="text" autocomplete="off" oninput="piAdrAC(this.value)" onblur="setTimeout(piAdrHide,180)" placeholder="Commencez à taper l'adresse…"><div id="pi-ac-list" style="display:none;position:absolute;top:100%;left:0;right:0;z-index:30;background:#fff;border:1px solid var(--beige-3);border-radius:0 0 7px 7px;max-height:190px;overflow-y:auto;box-shadow:0 8px 20px rgba(0,0,0,.12);"></div></div></div><div class="form-row"><div class="form-group"><label class="form-label">Identité affichée <span style="color:var(--terra);">*</span> <span style="font-weight:400;color:var(--gris-2);">(tableau &amp; écran)</span></label><input class="form-input" id="pi-vend-pub" type="text" placeholder="Ex : Mme L."></div><div class="form-group"><label class="form-label">Lieu affiché <span style="color:var(--terra);">*</span> <span style="font-weight:400;color:var(--gris-2);">(tableau &amp; écran)</span></label><input class="form-input" id="pi-adr-pub" type="text" placeholder="Ex : quartier du Château"></div></div></div><div class="form-row"><div class="form-group"><label class="form-label">Ville affichée <span style="font-weight:400;color:var(--gris-2);">(en-tête écran &amp; tableau)</span></label><input class="form-input" id="pi-ville" type="text" placeholder="Ex : Neuilly Sablons"></div><div class="form-group"><label class="form-label">Surface affichée <span style="font-weight:400;color:var(--gris-2);">(en-tête écran &amp; tableau)</span></label><input class="form-input" id="pi-surface" type="text" placeholder="Ex : 80-100 m²"></div></div><div class="form-group"><label class="form-label">La recherche / l'info en quelques mots-clés <span style="font-weight:400;color:var(--gris-2);">(affichée sur le post-it ET sur l'écran de l'agence : aucune info personnelle — <span id="pi-cnt">120</span> caract.)</span></label><textarea class="form-textarea" id="pi-content" maxlength="120" oninput="piCntUpd()" style="font-family:'Caveat',cursive;font-size:17px;" placeholder="L'essentiel, court et lisible..."></textarea></div><div class="form-group"><label class="form-label">Détails internes <span style="font-weight:400;color:var(--gris-2);">(lisibles en OUVRANT le post-it d'un clic — jamais à l'écran Agence)</span></label><textarea class="form-textarea" id="pi-details" placeholder="Tout le contexte utile : coordonnées, historique, montants..."></textarea></div><div class="form-row" id="pi-fg-xtra"><div class="form-group"><label class="form-label">Référence Apimo <span style="font-weight:400;color:var(--gris-2);">(facultatif — jamais à l'écran Agence)</span></label><input class="form-input" id="pi-apimo" type="text" maxlength="30" autocomplete="off" placeholder="Ex : 4012"></div><div class="form-group"><label class="form-label">Lien web <span style="font-weight:400;color:var(--gris-2);">(facultatif — annonce, dossier, page utile)</span></label><input class="form-input" id="pi-lien" type="text" inputmode="url" maxlength="500" autocomplete="off" placeholder="https://…"></div></div><!-- v13.09 -->
+<div class="modal-overlay" id="modal-postit"><div class="modal"><button class="modal-close" onclick="closeModal('modal-postit')">x</button><div class="modal-title" id="pi-modal-title">Nouveau post-it</div><div class="form-group"><label class="form-label">Colonne</label><select class="form-select" id="pi-col-sel" onchange="piColFields()"><option value="produits">Produits</option><option value="clients">Clients</option></select></div><div class="form-group"><label class="form-label">Couleur / Priorite</label><div style="display:flex;gap:8px;"><div class="pi-color-choice active" data-color="hot" onclick="piSelColor(this)" style="background:#fffbe0;"><div style="width:20px;height:20px;border-radius:4px;background:var(--hot);border:1.5px solid var(--hot-d);margin:0 auto 4px;"></div>Hot</div><div class="pi-color-choice" data-color="todo" onclick="piSelColor(this)" style="background:#eaf3fc;"><div style="width:20px;height:20px;border-radius:4px;background:var(--todo);border:1.5px solid var(--todo-d);margin:0 auto 4px;"></div>To do</div><div class="pi-color-choice" data-color="ff" onclick="piSelColor(this)" style="background:#fdf0f3;"><div style="width:20px;height:20px;border-radius:4px;background:var(--ff);border:1.5px solid var(--ff-d);margin:0 auto 4px;"></div>F&amp;F</div></div></div><input type="hidden" id="pi-ref" value=""><div id="pi-fg-cli" style="display:none;"><div class="form-row"><div class="form-group"><label class="form-label">Nom et prénom du client <span style="color:var(--terra);">*</span> <span style="font-weight:400;color:var(--gris-2);">(interne)</span></label><input class="form-input" id="pi-cli" type="text" placeholder="Ex : Jean Charpentier"></div><div class="form-group"><label class="form-label">Identité affichée <span style="color:var(--terra);">*</span> <span style="font-weight:400;color:var(--gris-2);">(tableau &amp; écran Agence)</span></label><input class="form-input" id="pi-cli-pub" type="text" placeholder="Ex : M. C."></div></div></div><div id="pi-fg-prod" style="display:none;"><input type="hidden" id="pi-pige-id" value=""><!-- v13.10 : champ « Fiche de pige » retiré --><div class="form-row"><div class="form-group"><label class="form-label">Nom et prénom du vendeur <span style="color:var(--terra);">*</span> <span style="font-weight:400;color:var(--gris-2);">(interne)</span></label><input class="form-input" id="pi-vendeur" type="text" placeholder="Ex : Anne Lefort"></div><div class="form-group" style="position:relative;"><label class="form-label">Adresse du bien <span style="color:var(--terra);">*</span> <span style="font-weight:400;color:var(--gris-2);">(interne)</span></label><input class="form-input" id="pi-adresse" type="text" autocomplete="off" oninput="piAdrAC(this.value)" onblur="setTimeout(piAdrHide,180)" placeholder="Commencez à taper l'adresse…"><div id="pi-ac-list" style="display:none;position:absolute;top:100%;left:0;right:0;z-index:30;background:#fff;border:1px solid var(--beige-3);border-radius:0 0 7px 7px;max-height:190px;overflow-y:auto;box-shadow:0 8px 20px rgba(0,0,0,.12);"></div></div></div><div class="form-row"><div class="form-group"><label class="form-label">Identité affichée <span style="color:var(--terra);">*</span> <span style="font-weight:400;color:var(--gris-2);">(tableau &amp; écran)</span></label><input class="form-input" id="pi-vend-pub" type="text" placeholder="Ex : Mme L."></div><div class="form-group"><label class="form-label">Lieu affiché <span style="color:var(--terra);">*</span> <span style="font-weight:400;color:var(--gris-2);">(tableau &amp; écran)</span></label><input class="form-input" id="pi-adr-pub" type="text" placeholder="Ex : quartier du Château"></div></div></div><div class="form-row"><div class="form-group"><label class="form-label">Ville affichée <span style="font-weight:400;color:var(--gris-2);">(en-tête écran &amp; tableau)</span></label><input class="form-input" id="pi-ville" type="text" placeholder="Ex : Neuilly Sablons"></div><div class="form-group"><label class="form-label">Surface affichée <span style="font-weight:400;color:var(--gris-2);">(en-tête écran &amp; tableau)</span></label><input class="form-input" id="pi-surface" type="text" placeholder="Ex : 80-100 m²"></div></div><div class="form-group"><label class="form-label">La recherche / l'info en quelques mots-clés <span style="font-weight:400;color:var(--gris-2);">(affichée sur le post-it ET sur l'écran de l'agence : aucune info personnelle — <span id="pi-cnt">120</span> caract.)</span></label><textarea class="form-textarea" id="pi-content" maxlength="120" oninput="piCntUpd()" style="font-family:'Caveat',cursive;font-size:17px;" placeholder="L'essentiel, court et lisible..."></textarea></div><div class="form-group"><label class="form-label">Détails internes <span style="font-weight:400;color:var(--gris-2);">(lisibles en OUVRANT le post-it d'un clic — jamais à l'écran Agence)</span></label><textarea class="form-textarea" id="pi-details" placeholder="Tout le contexte utile : coordonnées, historique, montants..."></textarea></div><div class="form-row" id="pi-fg-xtra"><div class="form-group"><label class="form-label">Référence Apimo <span style="font-weight:400;color:var(--gris-2);">(facultatif — jamais à l'écran Agence)</span></label><input class="form-input" id="pi-apimo" type="text" maxlength="30" autocomplete="off" placeholder="XXX123"></div></div><!-- v13.09 · v13.10 : champ « Lien web » retiré -->
 <div class="form-row"><div class="form-group" style="margin:0;"><label class="form-label">Visibilite</label><select class="form-select" id="pi-vis" onchange="piPubField()"><option value="moi">Prive</option><option value="ecran">Agence (équipe + écran de l'agence)</option></select></div><div class="form-group" style="margin:0;"><label class="form-label">Collaborateur</label><select class="form-select" id="pi-owner"><option value="LS">Laurent Sellem</option><option value="MA">Marine Attias</option><option value="LP">Liloé Pichat</option><option value="MZ">Marine Zoretic</option></select></div></div><!-- v8.39 : le champ « pub » 90c est remplacé par « Identité affichée » + « Lieu affiché » (choix du rédacteur, champ par champ) — les anciens post-its qui portent encore n.pub restent affichés tels quels --><div class="modal-actions"><button class="btn btn-outline" onclick="closeModal('modal-postit')">Annuler</button><button class="btn btn-terra" id="pi-save-btn" onclick="piCreate()">Ajouter</button></div></div></div>
 
 <div class="modal-overlay" id="modal-visite"><div class="modal"><button class="modal-close" onclick="closeModal('modal-visite')">x</button><div class="modal-title">Nouvelle visite</div><div class="form-group"><label class="form-label">Bien / Adresse</label><input class="form-input" id="vt-addr" type="text" placeholder="Ex : 12 avenue Charles de Gaulle"></div><div class="form-row"><div class="form-group"><label class="form-label">Client</label><input class="form-input" id="vt-client" type="text" placeholder="Nom du client"></div><div class="form-group"><label class="form-label">Accompagnateur(s)</label><div class="vt-acc-field" id="vt-acc-field" onclick="vtAccompOpen()"><span class="vt-acc-ph">+ ajouter un accompagnateur</span></div></div></div><div class="form-row"><div class="form-group"><label class="form-label">Date</label><input class="form-input" id="vt-date" type="date"></div><div class="form-group"><label class="form-label">Heure</label><input class="form-input" id="vt-heure" type="time" value="10:00"></div></div><div class="form-group"><label class="form-label">Statut</label><div class="statut-choices"><div class="statut-choice sc-conf active" data-s="confirmee" onclick="vtSelSt(this)">Confirmee</div><div class="statut-choice sc-att" data-s="a-confirmer" onclick="vtSelSt(this)">A confirmer</div><div class="statut-choice sc-ann" data-s="annulee" onclick="vtSelSt(this)">Annulee</div></div></div><div class="sep"></div><div class="form-group"><label class="form-label">Feedback visiteur</label><textarea class="form-textarea" id="vt-feedback" placeholder="Impression, objections..."></textarea></div><div class="form-group"><label class="form-label">Suite donnee</label><div class="suite-choices"><button class="suite-choice" data-s="interesse" onclick="vtSelSu(this)">Interesse</button><button class="suite-choice" data-s="offre" onclick="vtSelSu(this)">Offre a venir</button><button class="suite-choice" data-s="sans-suite" onclick="vtSelSu(this)">Sans suite</button><button class="suite-choice" data-s="reflexion" onclick="vtSelSu(this)">En reflexion</button><button class="suite-choice" data-s="2e-visite" onclick="vtSelSu(this)">2e visite</button></div></div><div class="form-group"><label class="form-label">Note interne</label><textarea class="form-textarea" id="vt-note" style="min-height:50px;" placeholder="Note privee..."></textarea></div><div class="modal-actions"><button class="btn btn-outline" onclick="closeModal('modal-visite')">Annuler</button><button class="btn btn-terra" onclick="vtSave()">Enregistrer</button></div></div></div>
@@ -5500,41 +5500,15 @@ table.es-t td.del button{border:none;background:none;color:var(--gris-2);cursor:
   window.piAdrHide=function(){ var l=document.getElementById('pi-ac-list'); if(l) l.style.display='none'; };
   /* ═══ v11.58 (décision 12) : un post-it « Produit » se relie à une FICHE DE PIGE existante — plus de
      mini fiche à ressaisir : le vendeur, l'adresse, la ville et la surface viennent de la fiche, et le
-     post-it garde un lien « Ouvrir la fiche ». ═══ */
-  function piPigeAll(){ try{ var a=JSON.parse(localStorage.getItem('ach_pige_v1')||'[]'); return Array.isArray(a)?a:[]; }catch(e){ return []; } }
-  function piNorm(x){ return (''+(x==null?'':x)).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''); }
-  window.piPigeAC=function(q){
-    var list=document.getElementById('pi-pige-list'); if(!list) return;
-    document.getElementById('pi-pige-id').value=''; var lk=document.getElementById('pi-pige-link'); if(lk) lk.style.display='none';
-    q=piNorm(q||'').trim(); if(q.length<2){ list.style.display='none'; return; }
-    var toks=q.split(/\s+/);
-    var hits=piPigeAll().filter(function(r){ if(!r||r.arch) return false; var h=piNorm([r.adresse,r.ville,r.vendeur,r.tel].join(' ')); return toks.every(function(t){ return h.indexOf(t)>=0; }); }).slice(0,8);
-    if(!hits.length){ list.style.display='none'; return; }
-    list.innerHTML=hits.map(function(r){ return '<div style="padding:9px 12px;cursor:pointer;font-size:13.5px;border-bottom:1px solid #f0ebe3;background:#fff;" onmousedown="piPigePick(\''+r.id+'\')"><b>'+piEsc(r.adresse||'(sans adresse)')+'</b>'+(r.ville?' · '+piEsc(r.ville):'')+(r.vendeur?' · '+piEsc(r.vendeur):'')+(r.prix?' · '+Number(r.prix).toLocaleString('fr-FR')+' €':'')+'</div>'; }).join('');
-    list.style.display='block';
-  };
-  window.piPigeHide=function(){ var l=document.getElementById('pi-pige-list'); if(l) l.style.display='none'; };
-  function piIniNom(n){ n=(''+(n||'')).trim(); if(!n) return ''; var m=n.match(/^(M\.|Mme|Mlle|M\. et Mme|Dr|Me)\s+(.+)$/i); var civ=m?m[1]:'', rest=m?m[2]:n; var last=rest.split(/\s+/).pop()||''; return (civ?civ+' ':'')+last.charAt(0).toUpperCase()+'.'; }
-  window.piPigePick=function(id){
-    var r=piPigeAll().filter(function(x){ return x.id===id; })[0]; if(!r) return;
-    var S=function(fid,v){ var e=document.getElementById(fid); if(e && !(e.value||'').trim() && v) e.value=v; };
-    document.getElementById('pi-pige-id').value=id;
-    document.getElementById('pi-pige-q').value=(r.adresse||'')+(r.ville?' — '+r.ville:'');
-    S('pi-vendeur', r.vendeur||''); S('pi-adresse', (r.adresse||'')+(r.ville?', '+r.ville:'')); S('pi-ville', r.ville||''); S('pi-surface', r.surface?(''+r.surface):'');
-    S('pi-vend-pub', piIniNom(r.vendeur)); S('pi-adr-pub', r.ville||'');
-    piPigeLinkShow(id); piPigeHide();
-  };
-  function piPigeLinkShow(id){ var lk=document.getElementById('pi-pige-link'); if(!lk) return; if(!id){ lk.style.display='none'; return; }
-    lk.innerHTML='🔎 Reli\u00e9 \u00e0 la fiche de pige — <a href="#" onclick="event.preventDefault();piOpenPigeId(\''+id+'\')" style="color:var(--terra);">ouvrir la fiche ↗</a> · <a href="#" onclick="event.preventDefault();piPigeClear()" style="color:var(--gris);">d\u00e9tacher</a>'; lk.style.display=''; }
-  window.piPigeClear=function(){ document.getElementById('pi-pige-id').value=''; document.getElementById('pi-pige-q').value=''; piPigeLinkShow(''); };
+     post-it garde un lien « Ouvrir la fiche ». ═══
+     v13.10 (Laurent) : le champ de recherche est retiré de la fenêtre ; il ne reste que l'ouverture d'une fiche déjà reliée. */
   window.piOpenPigeId=function(id){ try{ closeModal('modal-postit'); }catch(e){} try{ var ov=document.getElementById('pi-view-ov'); if(ov) ov.style.display='none'; }catch(e){} try{ navTo('pige'); setTimeout(function(){ if(window.pigeEdit) pigeEdit(id); },250); }catch(e){window.achErr&&achErr(e)} };
   window.piOpenPige=function(nid){ var n=piNotes.find(function(x){ return x.id===nid; }); if(n && n.pigeId) piOpenPigeId(n.pigeId); };
   window.piCntUpd=function(){ var e=document.getElementById('pi-content'), c=document.getElementById('pi-cnt'); if(e&&c) c.textContent=120-e.value.length; };
   window.piPubCntUpd=function(){ var e=document.getElementById('pi-pub'), c=document.getElementById('pi-pub-cnt'); if(e&&c) c.textContent=90-e.value.length; };
   function piResetModal(){
     piEditId=null;
-    ['pi-cli','pi-cli-pub','pi-vendeur','pi-adresse','pi-vend-pub','pi-adr-pub','pi-details','pi-ville','pi-surface','pi-pige-q','pi-pige-id','pi-apimo','pi-lien'].forEach(function(id){ var e=document.getElementById(id); if(e) e.value=''; });
-    try{ piPigeLinkShow(''); }catch(e){}   /* v11.58 */
+    ['pi-cli','pi-cli-pub','pi-vendeur','pi-adresse','pi-vend-pub','pi-adr-pub','pi-details','pi-ville','pi-surface','pi-pige-id','pi-apimo'].forEach(function(id){ var e=document.getElementById(id); if(e) e.value=''; });
     piColFields(); piPubField(); piCntUpd(); piPubCntUpd();
     var t=document.getElementById('pi-modal-title'); if(t) t.textContent='Nouveau post-it';
     var b=document.getElementById('pi-save-btn'); if(b) b.textContent='Ajouter';
@@ -5567,10 +5541,9 @@ table.es-t td.del button{border:none;background:none;color:var(--gris-2);cursor:
     document.getElementById('pi-ville').value=n.ville||'';
     document.getElementById('pi-surface').value=n.surface||'';
     document.getElementById('pi-details').value=n.details||'';
-    try{ document.getElementById('pi-apimo').value=n.apimo||''; document.getElementById('pi-lien').value=n.lien||''; }catch(e){}   /* v13.09 */
-    /* v11.58 : fiche de pige reliée */
-    try{ document.getElementById('pi-pige-id').value=n.pigeId||''; var _pr=n.pigeId? piPigeAll().filter(function(x){ return x.id===n.pigeId; })[0] : null;
-      document.getElementById('pi-pige-q').value=_pr? ((_pr.adresse||'')+(_pr.ville?' — '+_pr.ville:'')) : ''; piPigeLinkShow(n.pigeId||''); }catch(e){}
+    try{ document.getElementById('pi-apimo').value=n.apimo||''; }catch(e){}   /* v13.09 */
+    /* v11.58 → v13.10 : le champ a disparu ; un lien déjà enregistré vers une fiche de pige est simplement conservé */
+    try{ document.getElementById('pi-pige-id').value=n.pigeId||''; }catch(e){}
     piColFields(); piCntUpd();
     var t=document.getElementById('pi-modal-title'); if(t) t.textContent='Modifier le post-it';
     var b=document.getElementById('pi-save-btn'); if(b) b.textContent='Enregistrer';
@@ -5591,9 +5564,8 @@ table.es-t td.del button{border:none;background:none;color:var(--gris-2);cursor:
     var _ville=(document.getElementById('pi-ville')||{value:''}).value.trim();
     var _surf=(document.getElementById('pi-surface')||{value:''}).value.trim();
     var _vis=document.getElementById('pi-vis').value;
-    /* v13.09 : référence Apimo et lien web (facultatifs) */
-    var _apimo=((document.getElementById('pi-apimo')||{}).value||'').trim().slice(0,30), _lien=piLienNet((document.getElementById('pi-lien')||{}).value);
-    if(_lien===null){ toast('Ce lien n\u2019a pas la forme d\u2019une adresse web (ex. https://www.exemple.fr/page).'); return; }
+    /* v13.09 : référence Apimo (facultative) — v13.10 : le lien web est retiré */
+    var _apimo=((document.getElementById('pi-apimo')||{}).value||'').trim().slice(0,30);
     /* v8.39 : le rédacteur DÉCIDE ce que les autres (et l'écran Agence) voient — champs affichés obligatoires */
     if(_col==='clients' && !_cli){ toast('Indiquez le nom et le pr\u00e9nom du client.'); return; }
     if(_col==='clients' && !_cliPub){ toast('D\u00e9cidez de l\u2019identit\u00e9 AFFICH\u00c9E (ex. \u00ab M. C. \u00bb).'); return; }
@@ -5610,7 +5582,7 @@ table.es-t td.del button{border:none;background:none;color:var(--gris-2);cursor:
         ed.vis=_vis;
         ed.owner=document.getElementById('pi-owner').value;
         ed.cli=_cli; ed.cliPub=_cliPub; ed.vendeur=_vend; ed.adresse=_adr; ed.vendPub=_vendPub; ed.adrPub=_adrPub; ed.details=_det;   /* v8.39 */
-        ed.ville=_ville; ed.surface=_surf; ed.apimo=_apimo; ed.lien=_lien;   /* v9.38 : en-tête écran choisi par le rédacteur */
+        ed.ville=_ville; ed.surface=_surf; ed.apimo=_apimo;   /* v9.38 : en-tête écran choisi par le rédacteur */
         ed.pigeId=(_col==='produits')? ((document.getElementById('pi-pige-id')||{}).value||'') : '';   /* v11.58 */
         if(_cli||_vend){ ed.ref=''; }   /* v8.44 : les champs structurés remplacent la vieille Référence libre — on la purge à l'enregistrement */
         ed.updated=new Date().toISOString();
@@ -5624,7 +5596,7 @@ table.es-t td.del button{border:none;background:none;color:var(--gris-2);cursor:
     }
     var note={id:Date.now()+Math.floor(Math.random()*1000),created:new Date().toISOString(),col:_col,color:piColorSel,
       ref:document.getElementById('pi-ref').value.trim(),content:content,
-      cli:_cli,cliPub:_cliPub,vendeur:_vend,adresse:_adr,vendPub:_vendPub,adrPub:_adrPub,details:_det,ville:_ville,surface:_surf,apimo:_apimo,lien:_lien,   /* v8.39 + v9.38 */
+      cli:_cli,cliPub:_cliPub,vendeur:_vend,adresse:_adr,vendPub:_vendPub,adrPub:_adrPub,details:_det,ville:_ville,surface:_surf,apimo:_apimo,   /* v8.39 + v9.38 */
       pigeId:(_col==='produits')? ((document.getElementById('pi-pige-id')||{}).value||'') : '',   /* v11.58 */
       vis:_vis,owner:document.getElementById('pi-owner').value,date:PI_TODAY};
     piNotes.push(note);
@@ -5892,7 +5864,7 @@ table.es-t td.del button{border:none;background:none;color:var(--gris-2);cursor:
             if(window.piView) piView(n.id);
           });
           div.innerHTML='<div class="pt-stripe"></div><div class="pt-inner"><div class="pt-top"><span class="pt-badge">'+PI_LABELS[color]+'</span><div class="pt-own '+oc+'" title="Auteur : '+piEsc(n.owner)+'">'+piEsc(n.owner)+'</div></div>'+(_sub?'<div class="pt-ref">'+piEsc(_sub)+(n.details?' <span title="D\u00e9tails internes \u2014 cliquez sur le post-it pour l\u2019ouvrir">\u24d8</span>':'')+'</div>':'')+((n.ref&&!_isPubAcc&&!_sub)?'<div class="pt-ref">'+piEsc(n.ref)+'</div>':'')   /* v8.44 : plus de DOUBLE ligne — la vieille Référence s'efface devant l'identité affichée */+((n.pigeId && !_isPubAcc)?'<div class="pt-ref pt-pige" onclick="event.stopPropagation();piOpenPige('+n.id+')" title="Ouvrir la fiche de pige">\ud83d\udd0e Fiche de pige \u2197</div>':'')   /* v11.58 */
-+((!_isPubAcc && (n.apimo||n.lien))? piXtra(n) : '')   /* v13.09 */
++((!_isPubAcc && n.apimo)? piXtra(n) : '')   /* v13.09 */
 +'<textarea class="pt-text" data-id="'+n.id+'" onchange="piUpdate('+n.id+',this.value)">'+piEsc(n.content)+'</textarea><div class="pt-footer"><span class="pt-date">'+piEsc(n.date)+'</span><span class="pt-vis">'+((n.vis==='equipe'||n.vis==='ecran')?'Agence':'Prive')+'</span><span class="pt-actions"><button class="pt-arch pi-admin-action" title="Archiver (retirer du tableau sans supprimer)" onclick="piArch('+n.id+')">🗄</button><button class="pt-edit pi-admin-action" onclick="piEdit('+n.id+')">Modif.</button><button class="pt-del pi-admin-action" onclick="piDel('+n.id+')">Suppr.</button></span></div></div>';
           if(canDrag){ piPointerDrag(div, n.id); }   /* v10.46 : glisser fluide (pointer events) */
           target.appendChild(div);
@@ -5914,17 +5886,10 @@ table.es-t td.del button{border:none;background:none;color:var(--gris-2);cursor:
   /* ═══ v13.09 (Laurent 08/12/2026) : RÉFÉRENCE APIMO + LIEN WEB SUR LES POST-ITS, ET VUE EN LISTE ═══
      « Ajouter dans les post-its un emplacement pour noter la référence Apimo et éventuellement un lien web… un onglet avec une vue
        en liste en plus de la vue actuelle… Cela ne doit s'appliquer qu'aux autres comptes que celui Achille Immobilier, qui ne doit pas bouger. »
-     Deux champs facultatifs (n.apimo, n.lien), jamais montrés au compte Agence. La liste se lit dans les mêmes post-its que le tableau
+     Un champ facultatif (n.apimo), jamais montré au compte Agence (v13.10 : le lien web, n.lien, est retiré à la demande de Laurent). La liste se lit dans les mêmes post-its que le tableau
      (mêmes droits de vue, même filtre de couleur) ; le choix Tableau / Liste est gardé sur l'appareil (clé locale, non synchronisée). */
-  function piAttr(s){ return piEsc(s).replace(/"/g,'&quot;'); }
   function piPub(){ return ((window.ACH_USER||{}).key)==='public'; }
-  /* lien saisi → adresse web propre ; '' si vide ; null si ce n'est pas une adresse web */
-  function piLienNet(v){ v=(''+(v||'')).trim(); if(!v) return '';
-    if(!/^[a-z][a-z0-9+.-]*:/i.test(v)) v='https://'+v;
-    try{ var u=new URL(v); if(!/^https?:$/.test(u.protocol) || u.hostname.indexOf('.')<0) return null; return u.href.slice(0,500); }catch(e){ return null; } }
-  function piHote(u){ try{ return new URL(u).hostname.replace(/^www\./,''); }catch(e){ return 'lien'; } }
-  function piXtra(n){ return '<div class="pt-xtra">'+(n.apimo?'<span class="pt-apimo" title="R\u00e9f\u00e9rence Apimo">Apimo '+piEsc(n.apimo)+'</span>':'')
-    +(n.lien?'<a class="pt-lien" href="'+piAttr(n.lien)+'" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Ouvrir '+piAttr(piHote(n.lien))+' dans un nouvel onglet">\ud83d\udd17 Lien \u2197</a>':'')+'</div>'; }
+  function piXtra(n){ return '<div class="pt-xtra"><span class="pt-apimo" title="R\u00e9f\u00e9rence Apimo">Apimo '+piEsc(n.apimo)+'</span></div>'; }
   var PI_VUE_K='achille_pi_vue', _piVueMem='', _piTri='date', _piSens=-1, _piQ='';
   function piVueNow(){ if(piPub()) return 'tab'; var v=_piVueMem; if(!v){ try{ v=localStorage.getItem(PI_VUE_K)||''; }catch(e){ v=''; } } return v==='liste'?'liste':'tab'; }
   window.piVue=function(v){ if(piPub()) return; _piVueMem=(v==='liste')?'liste':'tab'; try{ localStorage.setItem(PI_VUE_K, _piVueMem); }catch(e){} piRenderAll(); };
@@ -5947,10 +5912,10 @@ table.es-t td.del button{border:none;background:none;color:var(--gris-2);cursor:
       if(!sub && n.ref) sub=n.ref;
       var color=(n.color==='hot'||n.color==='ff')?n.color:'todo';
       return {n:n, color:color, type:cli?'Client':'Produit', sub:sub, lieu:lieu, int:(int&&int!==sub)?int:'', vis:((n.vis==='equipe'||n.vis==='ecran')?'Agence':'Priv\u00e9'), t:Date.parse(n.created||'')||(+n.id||0)}; });
-    if(q) L=L.filter(function(x){ return [x.sub,x.lieu,x.int,x.n.content,x.n.details,x.n.apimo,x.n.lien,x.n.owner,x.type].join(' ').toLowerCase().indexOf(q)>=0; });
-    var K={couleur:function(x){ return PI_LABELS[x.color]; }, type:function(x){ return x.type; }, qui:function(x){ return x.sub; }, note:function(x){ return x.n.content||''; }, apimo:function(x){ return x.n.apimo||''; }, lien:function(x){ return x.n.lien?'0':'1'; }, suivi:function(x){ return x.n.owner||''; }, vis:function(x){ return x.vis; }};
+    if(q) L=L.filter(function(x){ return [x.sub,x.lieu,x.int,x.n.content,x.n.details,x.n.apimo,x.n.owner,x.type].join(' ').toLowerCase().indexOf(q)>=0; });
+    var K={couleur:function(x){ return PI_LABELS[x.color]; }, type:function(x){ return x.type; }, qui:function(x){ return x.sub; }, note:function(x){ return x.n.content||''; }, apimo:function(x){ return x.n.apimo||''; }, suivi:function(x){ return x.n.owner||''; }, vis:function(x){ return x.vis; }};
     L.sort(function(a,b){ var r; if(_piTri==='date') r=a.t-b.t; else { var f=K[_piTri]||K.qui, va=''+f(a), vb=''+f(b); r=(!va&&vb)?1:((va&&!vb)?-1:va.localeCompare(vb,'fr',{numeric:true,sensitivity:'base'})); if(!va||!vb) return r||(b.t-a.t); }   /* les cases vides toujours en bas, quel que soit le sens */ return r*_piSens || (b.t-a.t); });
-    var H=[['couleur','Couleur'],['type','Type'],['qui','Qui \u00b7 o\u00f9'],['note','Note'],['apimo','R\u00e9f. Apimo'],['lien','Lien'],['suivi','Suivi'],['date','Date'],['vis','Visible']];
+    var H=[['couleur','Couleur'],['type','Type'],['qui','Qui \u00b7 o\u00f9'],['note','Note'],['apimo','R\u00e9f. Apimo'],['suivi','Suivi'],['date','Date'],['vis','Visible']];
     var h='<div class="pil-hd">'+H.map(function(c){ return '<span class="'+(_piTri===c[0]?'tri':'')+'" onclick="piListeTri(\''+c[0]+'\')" title="Trier par '+c[1].toLowerCase()+'">'+c[1]+(_piTri===c[0]?(_piSens>0?' \u25b4':' \u25be'):'')+'</span>'; }).join('')+'</div>';
     h+=L.length? L.map(function(x){ var n=x.n;
       return '<div class="pil-row '+x.color+'" onclick="piView('+n.id+')" title="Ouvrir le post-it">'
@@ -5958,7 +5923,6 @@ table.es-t td.del button{border:none;background:none;color:var(--gris-2);cursor:
         +'<span class="pil-q">'+piEsc(x.sub||'\u2014')+(x.lieu?' \u00b7 '+piEsc(x.lieu):'')+(x.int?'<small>'+piEsc(x.int)+'</small>':'')+'</span>'
         +'<span class="pil-note">'+piEsc(n.content||'')+'</span>'
         +'<span class="pil-a'+(n.apimo?'':' vide')+'">'+(n.apimo?piEsc(n.apimo):'\u2014')+'</span>'
-        +(n.lien?'<a class="pil-l" href="'+piAttr(n.lien)+'" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Ouvrir '+piAttr(piHote(n.lien))+' dans un nouvel onglet">\ud83d\udd17 Ouvrir \u2197</a>':'<span class="pil-l vide">\u2014</span>')
         +'<span class="pil-o">'+piEsc(n.owner||'')+'</span><span class="pil-d">'+piEsc(n.date||'')+'</span><span class="pil-v">'+x.vis+'</span></div>'; }).join('')
       : '<div class="pil-rien">'+(q?'Aucun post-it ne correspond \u00e0 \u00ab\u00a0'+piEsc(_piQ.trim())+'\u00a0\u00bb.':'Aucun post-it \u00e0 afficher.')+'</div>';
     document.getElementById('pi-liste-tab').innerHTML=h;
@@ -6002,7 +5966,7 @@ table.es-t td.del button{border:none;background:none;color:var(--gris-2);cursor:
       +((n.details&&!isPub)?('<div style="font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--gris,#6b6b63);margin-bottom:4px;">D\u00e9tails</div>'
         +'<div style="font-size:14px;line-height:1.55;color:var(--noir,#1a1a18);white-space:pre-wrap;">'+piEsc(n.details)+'</div>'):'')
       +((n.pigeId&&!isPub)?('<div style="margin:6px 0;"><a href="#" onclick="event.preventDefault();piOpenPigeId(\''+piEsc(n.pigeId)+'\')" style="color:var(--terra,#b47360);font-size:13.5px;">\ud83d\udd0e Ouvrir la fiche de pige \u2197</a></div>'):'')   /* v11.58 */
-      +((!isPub && (n.apimo||n.lien))? ('<div class="pi-view-refs">'+(n.apimo?'<span>R\u00e9f. Apimo</span><b>'+piEsc(n.apimo)+'</b>':'')+(n.lien?'<span>Lien</span><a href="'+piAttr(n.lien)+'" target="_blank" rel="noopener">'+piEsc(piHote(n.lien))+' \u2197</a>':'')+'</div>') : '')   /* v13.09 */
+      +((!isPub && n.apimo)? ('<div class="pi-view-refs"><span>R\u00e9f. Apimo</span><b>'+piEsc(n.apimo)+'</b></div>') : '')   /* v13.09 */
       +'<div style="margin-top:14px;padding-top:10px;border-top:1px solid var(--border,#e5ded3);display:flex;align-items:center;justify-content:space-between;">'
       +'<span style="font-size:12px;color:var(--gris-2,#a8a49a);">'+piEsc(n.owner||'')+(n.date?(' \u00b7 '+piEsc(n.date)):'')+'</span>'
       +(piCanEdit()?'<button class="btn btn-outline" style="padding:6px 14px;font-size:13px;" onclick="document.getElementById(\'pi-view-ov\').style.display=\'none\';piEdit('+n.id+')">\u270e Modifier</button>':'')
@@ -15120,7 +15084,7 @@ window.downloadProspection=function(){var url=_prospBlobUrl();var a=document.cre
     try{ _it_boot(); }catch(e){}   /* v12.52 */
     var ov=document.getElementById('ach-login-overlay'); if(ov) ov.classList.add('ach-hidden');
     var ub=document.getElementById('ach-userbar'); if(ub) ub.style.display='none';
-    var verEl=document.querySelector('.logo-ver'); if(verEl) verEl.textContent='v13.09';
+    var verEl=document.querySelector('.logo-ver'); if(verEl) verEl.textContent='v13.10';
     flag('Synchronis\u00e9');
     // fin de l'init : on autorise la journalisation des actions
     setTimeout(function(){ installInterceptor._init=false; }, 1500);
@@ -20540,16 +20504,14 @@ window.ACH_PDF={edl:"data:application/pdf;base64,JVBERi0xLjcKJcK1wrYKJSBXcml0dGV
 .role-public #pi-vues, body.ach-agence #pi-vues, .role-public #pi-liste, body.ach-agence #pi-liste, .role-public #pi-fg-xtra, body.ach-agence #pi-fg-xtra{display:none!important;}
 .pt-xtra{display:flex;flex-wrap:wrap;gap:4px 7px;align-items:center;margin-bottom:4px;}
 .pt-apimo{font-family:'Jost',sans-serif;font-size:10.5px;font-weight:600;color:var(--noir);background:rgba(255,255,255,.55);border-radius:5px;padding:1px 7px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
-.pt-lien{font-family:'Jost',sans-serif;font-size:10.5px;font-weight:600;color:var(--noir);text-decoration:underline;text-underline-offset:2px;white-space:nowrap;}
-.pt-lien:hover{color:var(--terra);}
 .pi-view-refs{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 12px;background:#fff;border:1px solid var(--border,#e5ded3);border-radius:9px;padding:10px 13px;margin:10px 0 4px;font-size:13.5px;}
-.pi-view-refs span{color:var(--gris,#6b6b63);} .pi-view-refs b{font-variant-numeric:tabular-nums;} .pi-view-refs a{color:var(--terra,#b47360);font-weight:600;overflow-wrap:anywhere;}
+.pi-view-refs span{color:var(--gris,#6b6b63);} .pi-view-refs b{font-variant-numeric:tabular-nums;}
 .pi-liste{flex:1;overflow:auto;padding:14px 20px 24px;font-family:'Jost',sans-serif;}
 .pil-bar{display:flex;align-items:center;gap:12px;margin-bottom:10px;}
 .pil-bar .form-input{max-width:380px;background:#fff;}
 .pil-n{font-size:12px;color:var(--gris-2);white-space:nowrap;}
 .pil-tab{background:#fff;border:1px solid var(--border);border-radius:12px;overflow:hidden;box-shadow:var(--shadow);}
-.pil-hd,.pil-row{display:grid;grid-template-columns:70px 68px minmax(0,1.15fr) minmax(0,1.6fr) 100px 84px 46px 48px 64px;gap:10px;align-items:center;padding:9px 14px;}
+.pil-hd,.pil-row{display:grid;grid-template-columns:70px 68px minmax(0,1.15fr) minmax(0,1.6fr) 110px 46px 48px 64px;gap:10px;align-items:center;padding:9px 14px;}
 .pil-hd{background:#faf7f2;border-bottom:1px solid var(--border);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--gris-2);font-weight:600;}
 .pil-hd span{cursor:pointer;white-space:nowrap;} .pil-hd span:hover,.pil-hd span.tri{color:var(--terra);}
 .pil-row{border-top:7px solid var(--todo);font-size:13px;cursor:pointer;color:var(--noir);}
@@ -20559,8 +20521,7 @@ window.ACH_PDF={edl:"data:application/pdf;base64,JVBERi0xLjcKJcK1wrYKJSBXcml0dGV
 .pil-q{min-width:0;overflow-wrap:anywhere;} .pil-q small{display:block;color:var(--gris-2);font-size:11.5px;}
 .pil-note{font-family:'Caveat',cursive;font-size:17px;line-height:1.2;min-width:0;overflow-wrap:anywhere;}
 .pil-a{font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
-.pil-l{color:var(--terra);font-weight:600;font-size:12.5px;text-decoration:underline;text-underline-offset:2px;white-space:nowrap;}
-.pil-a.vide,.pil-l.vide{color:#c9c1b4;font-weight:400;text-decoration:none;}
+.pil-a.vide{color:#c9c1b4;font-weight:400;}
 .pil-o{font-size:11px;font-weight:600;color:var(--gris);} .pil-d{font-size:12px;color:var(--gris-2);font-variant-numeric:tabular-nums;} .pil-v{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--gris-2);}
 .pil-rien{padding:20px;text-align:center;color:var(--gris-2);font-size:13px;}
 @media (max-width:880px){
@@ -20571,9 +20532,9 @@ window.ACH_PDF={edl:"data:application/pdf;base64,JVBERi0xLjcKJcK1wrYKJSBXcml0dGV
   .pil-row{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:10px 12px 11px;}
   .pil-c{grid-column:1;grid-row:1;} .pil-t{grid-column:2;grid-row:1;justify-self:end;font-size:11.5px;color:var(--gris-2);}
   .pil-q{grid-column:1 / -1;grid-row:2;font-weight:500;} .pil-note{grid-column:1 / -1;grid-row:3;}
-  .pil-a{grid-column:1;grid-row:4;} .pil-l{grid-column:2;grid-row:4;justify-self:end;font-size:13.5px;padding:4px 0;}
+  .pil-a{grid-column:1 / -1;grid-row:4;}
   .pil-o{grid-column:1;grid-row:5;} .pil-d{display:none;} .pil-v{grid-column:2;grid-row:5;justify-self:end;}
-  .pil-a.vide,.pil-l.vide{display:none;}
+  .pil-a.vide{display:none;}
 }
 /* ══ v13.08 : la pige en lecture seule sur le compte Agence (body.ach-agence) ══ */
 body.ach-agence #page-pige .v2-card:has(#pige-url), body.ach-agence #pige-url, body.ach-agence [onclick^="pigeFromUrl"], body.ach-agence [onclick^="pigeNew("],
