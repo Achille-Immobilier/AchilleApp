@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="ach-version" content="v13.06">
+<meta name="ach-version" content="v13.07">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <!-- v12.65 : l'application s'installe sur l'écran d'accueil (icône + plein écran). Pas de service worker : aucune copie en cache. -->
 <script>/* le fichier « manifest » (Android) n'est déclaré que sur téléphone ou tablette : sur ordinateur, strictement rien ne change, pas même l'icône « installer » du navigateur */
@@ -1861,7 +1861,7 @@ document.addEventListener('DOMContentLoaded',function(){ window.numFmtAll(); });
     </div>
   </div>
   </div>
-  <div class="logo-ver app-ver">Achille App — v13.06</div>
+  <div class="logo-ver app-ver">Achille App — v13.07</div>
 </aside>
 <div id="mob-bk" onclick="mobNav(false)"></div>
 <button class="sidebar-toggle" id="sidebar-toggle" onclick="toggleSidebar()" title="Réduire la barre latérale">‹</button>
@@ -15055,7 +15055,7 @@ window.downloadProspection=function(){var url=_prospBlobUrl();var a=document.cre
     try{ _it_boot(); }catch(e){}   /* v12.52 */
     var ov=document.getElementById('ach-login-overlay'); if(ov) ov.classList.add('ach-hidden');
     var ub=document.getElementById('ach-userbar'); if(ub) ub.style.display='none';
-    var verEl=document.querySelector('.logo-ver'); if(verEl) verEl.textContent='v13.06';
+    var verEl=document.querySelector('.logo-ver'); if(verEl) verEl.textContent='v13.07';
     flag('Synchronis\u00e9');
     // fin de l'init : on autorise la journalisation des actions
     setTimeout(function(){ installInterceptor._init=false; }, 1500);
@@ -29287,6 +29287,10 @@ a.pp-btn{text-decoration:none;display:inline-block;}
       }).catch(function(){ res(null); });
     }catch(e){ res(null); } }); }
   function vidSec(t){ return (Math.round(t*10)/10).toString().replace('.',','); }
+  /* v13.07 : adresse qui FORCE l'enregistrement d'une vidéo du coffre (sinon le navigateur l'ouvre dans un onglet) */
+  window.vidDlHref=function(url, id){ url=''+(url||''); if(!/\/storage\/v1\/object\/public\//.test(url) || url.indexOf('?')>=0) return url;
+    var ext=(url.match(/\.(mp4|webm|mov)$/i)||[])[1]||'mp4', nom=(''+(id||'video')).replace(/[^\w.-]+/g,'_')+'-tiktok.'+ext.toLowerCase();
+    return url+'?download='+encodeURIComponent(nom); };
   window.stVideo=function(eid){
     var id=decodeURIComponent(eid); if(!stAdm(id)) return; var p=stFind(id); if(!p) return; var o=stVSlides(p)||stSlidesAny(p); if(!o || !o.slides || !o.slides.length) return;   /* v13.06 : les écrans de la vidéo d'abord */
     var old=document.getElementById('stv-ov'); if(old) old.remove();
@@ -29347,7 +29351,7 @@ a.pp-btn{text-decoration:none;display:inline-block;}
     var eid=encodeURIComponent(''+p.id), peut=false, VS=null, carr=false; try{ VS=stVSlides(p); var o=VS||stSlidesAny(p); peut=!!(G && o && o.slides && o.slides.length && vidMime()); carr=!VS && !o.vid && o.slides.some(function(s){ return fmtOf(s)!=='story'; }); }catch(e){}
     return '<div class="cx-sec">Vidéo'+(p.tiktok?' TikTok':'')+(ov.video?' <span class="cx-mod">(refaite'+(ov.video_le?' le '+(''+ov.video_le).slice(8,10)+'/'+(''+ov.video_le).slice(5,7):'')+(ov.par?' par '+esc(ov.par):'')+')</span>':'')+'</div>'
       +'<div class="cx-vid"><video src="'+esc(url)+'" controls preload="metadata" playsinline></video></div>'
-      +'<div class="cx-vis-acts"><a class="cx-btn" href="'+esc(url)+'" download target="_blank" rel="noopener">⬇ Télécharger la vidéo</a>'
+      +'<div class="cx-vis-acts"><a class="cx-btn" href="'+esc(vidDlHref(url,p.id))+'" download rel="noopener" title="Enregistre le fichier de la vidéo sur cet appareil">⬇ Télécharger la vidéo</a>'
       +((G&&VS)?'<button class="cx-btn cx-main" onclick="stOpen(\''+eid+'\',\'v\')" title="Ouvre les écrans de cette vidéo dans le studio : corriger un texte, changer l’ordre, la durée, ajouter ou supprimer un écran">🎨 Modifier les écrans de la vidéo</button>':'')
       +(peut?'<button class="cx-btn" onclick="stVideo(\''+eid+'\')" title="'+(VS?'Remonte la vidéo à partir de ses écrans (ceux du studio si vous les avez modifiés)':(carr?'Monte une NOUVELLE vidéo avec les slides du carrousel. Ce n’est pas la vidéo ci-dessus : ses écrans ne sont pas dans l’app.':'Remonte la vidéo à partir des images du post (celles du studio si vous les avez modifiées)'))+'">'+(VS?'🎬 Refaire la vidéo':(carr?'🎬 Faire une vidéo avec les slides du carrousel':'🎬 Refaire la vidéo avec les images'))+'</button>':'')
       +((G && ov.video && p.video_url)?'<button class="cx-btn" onclick="stVideoOrig(\''+eid+'\')">↺ Vidéo d’origine</button>':'')+'</div>';
@@ -29790,7 +29794,7 @@ details.cx-more{margin-top:8px;} details.cx-more>summary{font-size:11.5px;color:
     var _vh=null; try{ if(window.stVideoHtml) _vh=stVideoHtml(p,G); }catch(e){ _vh=null; window.achErr&&achErr(e); }   /* v12.53 : vidéo refaite + « Refaire la vidéo » */
     if(_vh!==null) h+=_vh;
     else if(p.video_url) h+='<div class="cx-sec">Vidéo'+(p.tiktok?' TikTok':'')+'</div><div class="cx-vid"><video src="'+esc(p.video_url)+'" controls preload="metadata" playsinline></video></div>'
-      +'<div class="cx-vis-acts"><a class="cx-btn" href="'+esc(p.video_url)+'" download target="_blank" rel="noopener">⬇ Télécharger la vidéo</a></div>';
+      +'<div class="cx-vis-acts"><a class="cx-btn" href="'+esc(window.vidDlHref?vidDlHref(p.video_url,p.id):p.video_url)+'" download rel="noopener" title="Enregistre le fichier de la vidéo sur cet appareil">⬇ Télécharger la vidéo</a></div>';
     return h;
   }
   /* textes par réseau (suggestion non « prête ») : modifiables, enregistrés dans ach_pret_v1[id].t_<réseau> */
