@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="ach-version" content="v13.11">
+<meta name="ach-version" content="v13.12">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <!-- v12.65 : l'application s'installe sur l'écran d'accueil (icône + plein écran). Pas de service worker : aucune copie en cache. -->
 <script>/* le fichier « manifest » (Android) n'est déclaré que sur téléphone ou tablette : sur ordinateur, strictement rien ne change, pas même l'icône « installer » du navigateur */
@@ -1861,7 +1861,7 @@ document.addEventListener('DOMContentLoaded',function(){ window.numFmtAll(); });
     </div>
   </div>
   </div>
-  <div class="logo-ver app-ver">Achille App — v13.11</div>
+  <div class="logo-ver app-ver">Achille App — v13.12</div>
 </aside>
 <div id="mob-bk" onclick="mobNav(false)"></div>
 <button class="sidebar-toggle" id="sidebar-toggle" onclick="toggleSidebar()" title="Réduire la barre latérale">‹</button>
@@ -15084,7 +15084,7 @@ window.downloadProspection=function(){var url=_prospBlobUrl();var a=document.cre
     try{ _it_boot(); }catch(e){}   /* v12.52 */
     var ov=document.getElementById('ach-login-overlay'); if(ov) ov.classList.add('ach-hidden');
     var ub=document.getElementById('ach-userbar'); if(ub) ub.style.display='none';
-    var verEl=document.querySelector('.logo-ver'); if(verEl) verEl.textContent='v13.11';
+    var verEl=document.querySelector('.logo-ver'); if(verEl) verEl.textContent='v13.12';
     flag('Synchronis\u00e9');
     // fin de l'init : on autorise la journalisation des actions
     setTimeout(function(){ installInterceptor._init=false; }, 1500);
@@ -20888,18 +20888,38 @@ body.ach-agence #modal-pige #pg-modal-title::after{content:" · consultation seu
       /* v13.11 (photo de Laurent du 09/12 : page 5/5 avec UN seul post-it client, énorme) — chaque côté
          a désormais SON PROPRE nombre de pages. Avant, les clients étaient découpés en autant de pages
          que les produits (≈ 45 produits = 5 pages), d'où des pages clients à un seul post-it.
-         · Produits : 10 par page au plus, comme avant.
-         · Clients : environ 6 par page, 3 pages au plus (10 par page restent le plafond) ; ces pages
+         · Produits : 8 par page au plus (v13.12 — 10 avant : à 7 ou 8 les rangées sont inégales, 3·2·3 ou
+           2·3·2, et les notes aussi grandes qu'à 9).
+         · Clients : environ 6 par page, 3 pages au plus (8 par page restent le plafond) ; ces pages
            SE RÉPÈTENT pendant que les produits défilent.
          · Le découpage est équilibré : plus de dernière page presque vide (13 → 5 + 4 + 4). */
-      var PMAX=10, CMAX=6, CPAGES=3;
+      var PMAX=8, CMAX=6, CPAGES=3;
       var pagesP=Math.max(1, Math.ceil(prod.length/PMAX));
       var pagesC=Math.max(1, Math.min(CPAGES, Math.ceil(cli.length/CMAX)), Math.ceil(cli.length/PMAX));
       var pages=Math.max(pagesP, pagesC);
-      function vPart(arr,k,n){ return arr.slice(Math.floor(k*arr.length/n), Math.floor((k+1)*arr.length/n)); }
+      /* v13.12 (demande de Laurent du 09/12 : « un tableau agréable à regarder, qui donne envie de s'y
+         attarder ») — à CHAQUE tour (retour à l'accueil = reconstruction), le tableau est recomposé :
+         · les post-its sont tirés au sort, puis les COULEURS sont réparties régulièrement d'un bout à
+           l'autre (chaque page reçoit un mélange, jamais un bloc d'une seule couleur) ;
+         · les pages n'ont pas toutes le même nombre de post-its (± 1), pour varier les dispositions.
+         Tous les post-its restent affichés une fois par tour. */
+      function vShuf(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)), t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+      function vMix(a){ var g={}, out=[];
+        vShuf(a).forEach(function(n){ var c=(n.color==='hot'||n.color==='ff')?n.color:'todo'; (g[c]=g[c]||[]).push(n); });
+        Object.keys(g).forEach(function(c){ var off=Math.random(); g[c].forEach(function(n,i){ out.push({k:(i+off)/g[c].length, n:n}); }); });
+        out.sort(function(x,y){ return x.k-y.k; }); return out.map(function(o){ return o.n; }); }
+      function vSizes(n,p,cap){ var s=[], i;
+        for(i=0;i<p;i++) s.push(Math.floor((i+1)*n/p)-Math.floor(i*n/p));
+        var lo=Math.max(2, Math.floor(n/p)-1), hi=Math.min(cap, Math.ceil(n/p));   /* jamais plus chargé qu'un découpage égal : les notes ne rétrécissent pas */
+        for(i=0;i<p-1;i++){ if(Math.random()<.5) continue; var a=i, b=i+1; if(Math.random()<.5){ a=i+1; b=i; }
+          if(s[a]-1>=lo && s[b]+1<=hi){ s[a]--; s[b]++; } }
+        return vShuf(s); }
+      function vCut(arr,sizes){ var o=[], k=0; sizes.forEach(function(z){ o.push(arr.slice(k,k+z)); k+=z; }); return o; }
+      var prodPg=vCut(vMix(prod), vSizes(prod.length, pagesP, PMAX));
+      var cliPg=vCut(vMix(cli), vSizes(cli.length, pagesC, Math.min(PMAX, Math.max(CMAX+1, Math.ceil(cli.length/pagesC)))));
       for(var pg=0; pg<pages; pg++){
       var kp=pg%pagesP, kc=pg%pagesC;
-      var prodP=vPart(prod,kp,pagesP), cliP=vPart(cli,kc,pagesC);
+      var prodP=prodPg[kp]||[], cliP=cliPg[kc]||[];
       var pgLblP=pagesP>1?(' \u00b7 '+(kp+1)+'/'+pagesP):'', pgLblC=pagesC>1?(' \u00b7 '+(kc+1)+'/'+pagesC):'';
       h+='<div class="vslide"><div class="v-cork '+size+'">'
         +'<div class="v-wmfull"><img src="'+wmSrc+'" alt=""></div>'
@@ -20944,6 +20964,9 @@ body.ach-agence #modal-pige #pg-modal-title::after{content:" · consultation seu
     function _vFit(bd){
       var notes=Array.prototype.slice.call(bd.querySelectorAll('.v-note'));
       if(!notes.length) return;
+      /* v13.12 : les notes sont rangées dans des RANGÉES (.v-row) — on les remet à plat avant de mesurer */
+      if(bd.querySelector('.v-row')){ bd.textContent=''; notes.forEach(function(el){ bd.appendChild(el); }); }
+      bd.style.flexDirection=''; bd.style.flexWrap=''; bd.style.alignItems=''; bd.style.justifyContent='';
       bd.style.transform=''; bd.style.alignContent='';
       var cs=getComputedStyle(bd), n=notes.length;
       var W=bd.clientWidth-(parseFloat(cs.paddingLeft)||0)-(parseFloat(cs.paddingRight)||0);
@@ -20962,6 +20985,51 @@ body.ach-agence #modal-pige #pg-modal-title::after{content:" · consultation seu
       }
       if(!best) return;
       bd.style.gap=gy+'px '+gx+'px';
+      /* ══ v13.12 : UN TABLEAU VIVANT, PAS UNE GRILLE (demande de Laurent du 09/12) ══
+         · RANGÉES INÉGALES : les post-its sont répartis en rangées équilibrées, la rangée différente
+           placée au MILIEU plutôt qu'en bas (8 → 3·2·3, 7 → 2·3·2, 10 → 3·4·3, 5 → 3·2). Chaque rangée
+           est centrée : les notes se décalent d'une rangée à l'autre au lieu de s'aligner en colonnes.
+         · COULEURS : dans la page, l'ordre retenu est celui qui met le moins de post-its de même
+           couleur côte à côte ou l'un sous l'autre.
+         · Chaque note est posée un peu de travers et légèrement décalée, comme punaisée à la main.
+         La taille des notes reste celle calculée ci-dessus : rien ne rétrécit. */
+      var R=best.r, base=Math.floor(n/R), nL=n-base*R, nS=R-nL, isLong=[], cnt=[], ri, j;
+      for(ri=0;ri<R;ri++) isLong[ri]=false;
+      if(nL>0){ var minL=(nL<nS), mm=minL?nL:nS;
+        for(ri=0;ri<R;ri++) isLong[ri]=!minL;
+        for(j=0;j<mm;j++) isLong[Math.min(R-1, Math.max(0, Math.round((j+0.5)*R/mm-0.5)))]=minL; }
+      for(ri=0;ri<R;ri++) cnt[ri]=base+(isLong[ri]?1:0);
+      var pos=[]; cnt.forEach(function(c,a){ for(var q=0;q<c;q++) pos.push({r:a, x:q-(c-1)/2}); });
+      if(pos.length!==n){ pos=[]; cnt=[n]; for(j=0;j<n;j++) pos.push({r:0,x:j}); }
+      if(!bd._vMixed && n>2){
+        var colOf=function(el){ return el.classList.contains('hot')?'h':(el.classList.contains('ff')?'f':'t'); };
+        var score=function(ord){ var sc=0, a, b;
+          for(a=0;a<n;a++) for(b=a+1;b<n;b++){ if(colOf(ord[a])!==colOf(ord[b])) continue;
+            var dr=pos[b].r-pos[a].r, dx=Math.abs(pos[b].x-pos[a].x);
+            if(dr===0 && dx<1.01) sc+=3; else if(dr===1 && dx<0.76) sc+=2; else if(dr===1 && dx<1.26) sc+=1; }
+          return sc; };
+        var bestO=notes, bestS=score(notes);
+        for(var tr=0; tr<160 && bestS>0; tr++){ var o=notes.slice();
+          for(var a2=o.length-1;a2>0;a2--){ var b2=Math.floor(Math.random()*(a2+1)), t2=o[a2]; o[a2]=o[b2]; o[b2]=t2; }
+          var s2=score(o); if(s2<bestS){ bestS=s2; bestO=o; } }
+        notes=bestO;
+      }
+      bd._vMixed=true;
+      bd.textContent='';
+      bd.style.flexDirection='column'; bd.style.flexWrap='nowrap'; bd.style.alignItems='center'; bd.style.justifyContent='center';
+      var kN=0; cnt.forEach(function(c){ var row=document.createElement('div'); row.className='v-row';
+        row.style.cssText='display:flex;flex:none;justify-content:center;gap:'+gx+'px;';
+        for(var q=0;q<c;q++) row.appendChild(notes[kN++]); bd.appendChild(row); });
+      /* une seule note par rangée (colonne étroite) : on les pose en quinconce plutôt qu'en pile */
+      if(R>1 && Math.max.apply(null,cnt)===1){
+        if(!bd._vZig) bd._vZig=(Math.random()<.5?-1:1);
+        var zz=Math.max(0, Math.min((W-best.w)/2-gx, best.w*0.22));
+        Array.prototype.forEach.call(bd.children, function(row,i2){ row.style.transform='translateX('+((i2%2?1:-1)*bd._vZig*zz).toFixed(0)+'px)'; });
+      }
+      notes.forEach(function(el){
+        if(!el._vJ) el._vJ={r:(Math.random()<.5?-1:1)*(0.7+Math.random()*1.9), x:(Math.random()-.5)*.6, y:(Math.random()-.5)*.44};
+        el.style.transform='translate('+(el._vJ.x*gx).toFixed(1)+'px,'+(el._vJ.y*gy).toFixed(1)+'px) rotate('+el._vJ.r.toFixed(2)+'deg)';
+      });
       var m=Math.min(best.w,best.h);
       var fs0=Math.max(12, Math.min(best.w*0.135, best.h*0.2, 46));
       var sizes=notes.map(function(el){
@@ -20978,8 +21046,15 @@ body.ach-agence #modal-pige #pg-modal-title::after{content:" · consultation seu
       notes.forEach(function(el,i){ el.style.fontSize=Math.min(sizes[i], fsMin*1.3).toFixed(1)+'px'; });
       /* v9.38 : avec la pagination les notes sont plus GRANDES — leurs coins tournés dépassent
          de quelques pixels sous le tableau. On résorbe l'excédent en rabotant la hauteur des cases. */
-      var _ex=bd.scrollHeight-bd.clientHeight;
-      if(_ex>0){ var _dh=Math.ceil(_ex/best.r)+1; notes.forEach(function(el){ el.style.height=(best.h-_dh)+'px'; }); }
+      /* v13.12 : mesuré sur les notes elles-mêmes (haut ET bas), car le contenu est centré dans le tableau */
+      var _bb=bd.getBoundingClientRect(), _hh=best.h;
+      for(var _it=0; _it<3; _it++){
+        var _top=Infinity, _bot=-Infinity;
+        notes.forEach(function(el){ var q=el.getBoundingClientRect(); if(q.top<_top) _top=q.top; if(q.bottom>_bot) _bot=q.bottom; });
+        var _ex=Math.max(0, _bb.top-_top, _bot-_bb.bottom)*2;
+        if(_ex<=0.5) break;
+        _hh-=Math.ceil(_ex/best.r)+1; notes.forEach(function(el){ el.style.height=_hh+'px'; });
+      }
       notes.forEach(function(el){
         var t=el.querySelector('.v-txt');   /* texte encore trop long : fondu en bas plutôt qu'une ligne coupée net */
         el.classList.toggle('v-cut', !!(t && t.scrollHeight>t.clientHeight+1));
