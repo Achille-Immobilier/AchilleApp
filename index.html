@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="ach-version" content="v13.12">
+<meta name="ach-version" content="v13.13">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <!-- v12.65 : l'application s'installe sur l'écran d'accueil (icône + plein écran). Pas de service worker : aucune copie en cache. -->
 <script>/* le fichier « manifest » (Android) n'est déclaré que sur téléphone ou tablette : sur ordinateur, strictement rien ne change, pas même l'icône « installer » du navigateur */
@@ -1861,7 +1861,7 @@ document.addEventListener('DOMContentLoaded',function(){ window.numFmtAll(); });
     </div>
   </div>
   </div>
-  <div class="logo-ver app-ver">Achille App — v13.12</div>
+  <div class="logo-ver app-ver">Achille App — v13.13</div>
 </aside>
 <div id="mob-bk" onclick="mobNav(false)"></div>
 <button class="sidebar-toggle" id="sidebar-toggle" onclick="toggleSidebar()" title="Réduire la barre latérale">‹</button>
@@ -15084,7 +15084,7 @@ window.downloadProspection=function(){var url=_prospBlobUrl();var a=document.cre
     try{ _it_boot(); }catch(e){}   /* v12.52 */
     var ov=document.getElementById('ach-login-overlay'); if(ov) ov.classList.add('ach-hidden');
     var ub=document.getElementById('ach-userbar'); if(ub) ub.style.display='none';
-    var verEl=document.querySelector('.logo-ver'); if(verEl) verEl.textContent='v13.12';
+    var verEl=document.querySelector('.logo-ver'); if(verEl) verEl.textContent='v13.13';
     flag('Synchronis\u00e9');
     // fin de l'init : on autorise la journalisation des actions
     setTimeout(function(){ installInterceptor._init=false; }, 1500);
@@ -16746,8 +16746,8 @@ window.ACH_PDF={edl:"data:application/pdf;base64,JVBERi0xLjcKJcK1wrYKJSBXcml0dGV
         var us=Array.isArray(e.users)?e.users:[]; return !us.length || us.indexOf(k)>=0 || priv; }).sort(function(a,b){ return (''+(a.timeStart||'')).localeCompare(''+(b.timeStart||'')); });
       var D={ rap:{n:dus.length, items:dus.slice().sort(function(a,b){ return (''+(a.date||'')).localeCompare(''+(b.date||'')); }), page:'openNotifs&&openNotifs()', pageLbl:'Ouvrir la cloche des rappels'},
               rdv:{n:evL.length, items:evL, page:'navTo(\'planning\')', pageLbl:'Ouvrir le planning'},
-              rel:{n:rel, items:(pg.echanges||[]).filter(function(x){ return x.urg===3; }), page:'navTo(\'pige\');setTimeout(function(){try{pigeDossPick&&pigeDossPick(\'attente\')}catch(e){}},200)', pageLbl:'Ouvrir la pige (en attente)'},
-              oub:{n:oub, items:(pg.echanges||[]).filter(function(x){ return x.urg===2; }), page:'navTo(\'pige\');setTimeout(function(){try{pigeDossPick&&pigeDossPick(\'attente\')}catch(e){}},200)', pageLbl:'Ouvrir la pige (en attente)'} };
+              rel:{n:rel, items:(pg.echanges||[]).filter(function(x){ return x.urg===3; }), page:'navTo(\'pige\');setTimeout(function(){try{pigeDossPick&&pigeDossPick(\'attente\',1)}catch(e){}},200)', pageLbl:'Ouvrir la pige (en attente)'},
+              oub:{n:oub, items:(pg.echanges||[]).filter(function(x){ return x.urg===2; }), page:'navTo(\'pige\');setTimeout(function(){try{pigeDossPick&&pigeDossPick(\'attente\',1)}catch(e){}},200)', pageLbl:'Ouvrir la pige (en attente)'} };
       window._dmData=D;
       var cur=window._dmOpen||'';
       function it(key,ico,n,lbl,warn){ return '<span class="dm-it'+(warn&&n?' warn':'')+(n?'':' zero')+(cur===key?' on':'')+'" onclick="dmToggle(\''+key+'\')" title="'+(n?'Voir la liste':'Rien à signaler')+'">'+ico+' <b>'+n+'</b> '+lbl+(n?' <span class="dm-car">'+(cur===key?'\u25b4':'\u25be')+'</span>':'')+'</span>'; }
@@ -17013,12 +17013,19 @@ window.ACH_PDF={edl:"data:application/pdf;base64,JVBERi0xLjcKJcK1wrYKJSBXcml0dGV
   function pgStatutDef(k){ for(var i=0;i<PG_STATUTS.length;i++){ if(PG_STATUTS[i].k===k) return PG_STATUTS[i]; } return PG_STATUTS[0]; }   /* v8.58 : repli = « En cours » (désormais en tête du tableau) */
   function pgStatutOf(r){ return (r&&r.statut)||'encours'; }
   var pgDossier='vivier';   /* v10.25 : on arrive sur « En cours » */
+  var pgCrit=[];   /* v13.13 : dossiers personnalisés allumés (identifiants) — ils se CUMULENT avec le dossier d'étape ; gardés en mémoire seulement */
   var pgImp=[], pgNewOnly=false, pgExtSel=[], pgParkOnly=false;   /* v10.32 : filtres Extérieur / Parking (re-implantés) */   /* v10.30 : rien de coché = tout affiché ; cocher = filtrer (sens naturel, demande Laurent) */   /* filtre dossier courant : 'tous' | statut | 'd:'+id */
   var pgPage=1;
   var PG_PER=25;
 
   function dossLoad(){ try{ var a=JSON.parse(localStorage.getItem(DOSS_K)||'[]'); return Array.isArray(a)?a:[]; }catch(e){ return []; } }
   function dossSave(a){ try{ localStorage.setItem(DOSS_K, JSON.stringify(a)); }catch(e){window.achErr&&achErr(e)} }
+  /* v13.13 (Laurent) : « voir les familiaux ET les en cours ». Les critères ne jouent ni dans Pros ni dans Archivées. */
+  function pgCritOn(){ return pgDossier!=='arch' && pgDossier!=='multi'; }
+  function pgCritList(){ if(!pgCrit.length) return []; var D=dossLoad(), o=[];   /* un dossier supprimé (ici ou sur un autre poste) sort tout seul de la liste */
+    pgCrit=pgCrit.filter(function(id){ var d=D.filter(function(x){ return x.id===id; })[0]; if(d) o.push(d); return !!d; }); return o; }
+  function pgCritOk(r, ds, sauf){ for(var i=0;i<ds.length;i++){ if(ds[i].id!==sauf && !dossMatch(r,ds[i])) return false; } return true; }
+  function pgQ(){ return ((document.getElementById('pg-search')||{}).value||'').trim(); }
   /* v8.62 (demande Laurent) : la GESTION des dossiers personnalisés (créer / modifier / supprimer)
      est réservée au seul profil ADMINISTRATEUR — les dossiers restent visibles et utilisables par tous. */
   function pgIsAdmin(){ try{ return ((window.ACH_USER&&ACH_USER.key)||'admin')==='admin'; }catch(e){ return true; } }
@@ -17278,9 +17285,18 @@ window.ACH_PDF={edl:"data:application/pdf;base64,JVBERi0xLjcKJcK1wrYKJSBXcml0dGV
     /* retirer la référence du dossier sur les fiches */
     var a=load(), ch=false; a.forEach(function(r){ if(r.dossier===did){ r.dossier=''; r.updated=new Date().toISOString(); ch=true; } }); if(ch) save(a);
     if(pgDossier==='d:'+did) pgDossier='tous';
+    pgCrit=pgCrit.filter(function(x){ return x!==did; });   /* v13.13 */
     pigeRender();
   };
-  window.pigeDossPick=function(val){ pgDossier=val; pgPage=1; pigeRender(); };
+  /* v13.13 : « d:<id> » allume / éteint un critère sans changer de dossier ; tout autre onglet change de dossier et GARDE les critères
+     (sauf Pros et Archivées, tiroirs à part). raz=1 : arrivée depuis un autre écran → on repart sans critère. */
+  window.pigeDossPick=function(val, raz){
+    val=''+val;
+    if(val.indexOf('d:')===0){ var _id=val.slice(2), _i=pgCrit.indexOf(_id);
+      if(!pgCritOn()){ pgDossier='tous'; pgCrit=[_id]; }   /* depuis Pros / Archivées : comme avant, toutes les fiches actives du dossier */
+      else if(_i>=0) pgCrit.splice(_i,1); else pgCrit.push(_id); }
+    else { pgDossier=val; if(raz || !pgCritOn()) pgCrit=[]; }
+    pgPage=1; pigeRender(); };
 
   /* ══ v7.22 : archivage des fiches (sortie du stock actif SANS suppression) ══ */
   /* v8.21 : nouveau motif « visite » — le suivi « Accord de visite → Apimo » propose désormais l'archivage (le suivi continue dans Apimo) */
@@ -17454,12 +17470,17 @@ window.ACH_PDF={edl:"data:application/pdf;base64,JVBERi0xLjcKJcK1wrYKJSBXcml0dGV
     raw=raw||all;
     var act=all.filter(function(r){ return !r.arch; });
     var nArch=raw.filter(function(r){ return !!r.arch; }).length;
-    var cnt={tous:act.length};   /* v8.63 : le comptage par statut et le helper dot() ne servaient plus depuis les onglets-étapes (v8.59) */
+    /* v13.13 : compteurs CROISÉS — un onglet d'étape compte ses fiches qui respectent les critères allumés ; un critère compte ce qu'il
+       donnerait dans le dossier choisi (avec les autres critères allumés). En recherche (globale), rien ne change : compteurs d'avant. */
+    var _q13=pgQ(), _cr=(pgCritOn() && !_q13)? pgCritList() : [];
+    var actC=_cr.length? act.filter(function(r){ return pgCritOk(r,_cr); }) : act;
+    var actE=(!_q13 && PG_ETAPE_COL[pgDossier])? act.filter(function(r){ return pgEtape(r)===pgDossier; }) : act;
+    var cnt={tous:actC.length};   /* v8.63 : le comptage par statut et le helper dot() ne servaient plus depuis les onglets-étapes (v8.59) */
     var doss=dossLoad();
     var onTous=(pgDossier==='tous');
     /* v8.59 : onglets par ÉTAPE (En cours, En attente, Achille, Refus — libellés Laurent), puis Tous */
     var ecnt={vivier:0,attente:0,accord:0,partage:0,refusG:0};
-    act.forEach(function(r){ ecnt[pgEtape(r)]++; });
+    actC.forEach(function(r){ ecnt[pgEtape(r)]++; });
     var html='';
     PG_ETAPES.forEach(function(s){
       var on=(pgDossier===s.k);
@@ -17472,15 +17493,16 @@ window.ACH_PDF={edl:"data:application/pdf;base64,JVBERi0xLjcKJcK1wrYKJSBXcml0dGV
        automatiques (a gauche) et les dossiers personnalises (a droite). */
     if(pgIsAdmin()) html+='<button class="pg-fold pg-fold-add" title="Creer un dossier (administrateur)" onclick="pigeDossNew()">＋</button>';   /* v8.62 */
     doss.forEach(function(d){
-      var c=act.filter(function(r){return dossMatch(r,d);}).length;
-      var on=(pgDossier==='d:'+d.id);
+      var c=actE.filter(function(r){ return dossMatch(r,d) && pgCritOk(r,_cr,d.id); }).length;
+      var on=(pgCritOn() && pgCrit.indexOf(d.id)>=0);   /* v13.13 */
       /* v8.19 : les dossiers sont de VRAIS onglets de travail (trait plein, texte lisible, liseré terracotta).
          v8.20 (retour Laurent) : un cran SOUS les statuts, et plus AUCUN marqueur automatique/manuel dans
          l'onglet — l'info-bulle au survol suffit (règle en clair, ou « rempli à la main »). */
       var _ti=d.rule ? ('Dossier automatique : '+esc(ruleDesc(d.rule)))
                      : 'Dossier rempli à la main — cochez la pastille du dossier dans chaque fiche';
-      html+='<button class="pg-fold pg-fold-cust'+(on?' on':'')+'" onclick="pigeDossPick(\'d:'+d.id+'\')" title="'+_ti+'">'
-        +esc(d.nom)+' <b>'+c+'</b>'
+      _ti+=on? ' \u2014 allum\u00e9 : il s\u2019ajoute au dossier choisi \u00e0 gauche. Cliquez pour l\u2019\u00e9teindre.' : ' \u2014 cliquez pour l\u2019ajouter au dossier choisi \u00e0 gauche (En cours, En attente\u2026).';   /* v13.13 */
+      html+='<button class="pg-fold pg-fold-cust'+(on?' on':'')+'" aria-pressed="'+(on?'true':'false')+'" onclick="pigeDossPick(\'d:'+d.id+'\')" title="'+_ti+'">'
+        +(on?'<span class="pg-fold-ck">\u2713</span>':'')+esc(d.nom)+' <b>'+c+'</b>'
         +(pgIsAdmin()?'<span class="pg-fold-x" title="Modifier" onclick="pigeDossRename(\''+d.id+'\',event)">✎</span><span class="pg-fold-x" title="Supprimer" onclick="pigeDossDelete(\''+d.id+'\',event)">×</span>':'')
         +'</button>';
     });
@@ -18523,7 +18545,7 @@ window.ACH_PDF={edl:"data:application/pdf;base64,JVBERi0xLjcKJcK1wrYKJSBXcml0dGV
   window.pigeRAZ=function(){
     var s=document.getElementById('pg-search'); if(s) s.value='';
     pgFilt.sites=[]; pgFilt.users=[]; pgFilt.villes=[];
-    pgDossier='vivier'; pgPage=1;   /* v10.25 : la RAZ ramène aussi sur « En cours » */
+    pgDossier='vivier'; pgPage=1; pgCrit=[];   /* v10.25 : la RAZ ramène aussi sur « En cours » — v13.13 : et éteint les critères */
     sortMode='date'; sortDir=-1;
     pgImp=[]; pgNewOnly=false;   /* v10.30 : RAZ = plus aucun filtre d'importance */
     ['chaud','encours','offline'].forEach(function(k){ var c=document.getElementById('pg-imp-'+k); if(c) c.checked=false; });
@@ -18794,6 +18816,8 @@ window.ACH_PDF={edl:"data:application/pdf;base64,JVBERi0xLjcKJcK1wrYKJSBXcml0dGV
         else if(pgDossier==='vivier'||pgDossier==='attente'||pgDossier==='accord'||pgDossier==='partage'||pgDossier==='refusG'){ a=a.filter(function(r){ return pgEtape(r)===pgDossier; }); }   /* v8.59 */
         else { a=a.filter(function(r){ return pgStatutOf(r)===pgDossier; }); }
       }
+      var _crL=(!q && pgCrit.length)? pgCritList() : [];   /* v13.13 : dossier d'étape ET critères (la recherche, globale, les ignore) */
+      if(_crL.length) a=a.filter(function(r){ return pgCritOk(r,_crL); });
     }
     var total=load().filter(function(r){ return inArch? !!r.arch : !r.arch; }).length, shown=a.length;
     var cntEl=document.getElementById('pg-count');
@@ -18807,7 +18831,9 @@ window.ACH_PDF={edl:"data:application/pdf;base64,JVBERi0xLjcKJcK1wrYKJSBXcml0dGV
         var _nA=a.filter(function(r){return r.arch;}).length;
         cntEl.textContent=shown+' résultat'+(shown>1?'s':'')+(_nA?(' (dont '+_nA+' archivé'+(_nA>1?'s':'')+')'):'')+' — recherche globale, tous dossiers et filtres confondus';
       }
-      else cntEl.textContent = (shown===total)? (total+' bien'+(total>1?'s':'')+' en pige') : (shown+' bien'+(shown>1?'s':'')+' sur '+total);
+      else { cntEl.textContent = (shown===total)? (total+' bien'+(total>1?'s':'')+' en pige') : (shown+' bien'+(shown>1?'s':'')+' sur '+total);
+        if(_crL && _crL.length){ var _e13=PG_ETAPES.filter(function(x){ return x.k===pgDossier; })[0];   /* v13.13 : on DIT le cumul en clair */
+          cntEl.textContent+=' \u00b7 '+(_e13? _e13.lbl.replace(/^\S+\s/,'') : 'Tous')+' + '+_crL.map(function(d){ return d.nom; }).join(' + '); } }
     }
     function pm2(r){ return (r.prix&&num(r.surface))? r.prix/num(r.surface) : 0; }
     var dir=sortDir;
@@ -19995,8 +20021,9 @@ window.ACH_PDF={edl:"data:application/pdf;base64,JVBERi0xLjcKJcK1wrYKJSBXcml0dGV
         /* v10.28 (Laurent) : quand on TRAVAILLE dans « Partages », valider une fiche ne
            nous en sort pas — on reste où on était (filtres et recherche compris). */
         _stayPart=(pgDossier==='partage');
+        if(_stayPart && pgCrit.length && !pgCritOk(obj, pgCritList())) pgCrit=[];   /* v13.13 : la fiche neuve doit rester visible */
         if(!_stayPart){
-          pgDossier=_etq;   /* v8.59 : les onglets sont des étapes (fiche neuve → « En cours ») */
+          pgDossier=_etq; pgCrit=[];   /* v8.59 : les onglets sont des étapes (fiche neuve → « En cours ») — v13.13 : sans critère, pour la voir */
           pgFilt={sites:[],users:[],villes:[]};
           var _se=document.getElementById('pg-search'); if(_se) _se.value='';
           pgPage=1; sortMode='date'; sortDir=-1;
@@ -20321,7 +20348,7 @@ window.ACH_PDF={edl:"data:application/pdf;base64,JVBERi0xLjcKJcK1wrYKJSBXcml0dGV
   /* v10.29 : l'atterrissage sur « En cours » ne vaut que pour le CLIC sur le bouton Pige
      du menu — pas pour les navTo techniques (rafraîchissement doux de la synchro,
      retour de F5, import), qui ne doivent JAMAIS changer l'onglet où l'on travaille. */
-  window.pigeGoHome=function(el){ try{ pgDossier='vivier'; pgPage=1; }catch(e){window.achErr&&achErr(e)} navTo('pige', el); };
+  window.pigeGoHome=function(el){ try{ pgDossier='vivier'; pgPage=1; pgCrit=[]; }catch(e){window.achErr&&achErr(e)} navTo('pige', el); };
   if(document.readyState!=='loading') pigeSeedWhenReady(); else document.addEventListener('DOMContentLoaded', function(){ pigeSeedWhenReady(); });
   /* ═══ v13.04 (Laurent 07/12/2026) : « DU NOUVEAU SUR LA PIGE » SUR L'ACCUEIL ═══
      « Chaque évolution notable sur une fiche de pige apparaît dans la page d'accueil à la connexion. »
@@ -21768,6 +21795,8 @@ select.pg-chip{padding:6px 10px;}
 .pg-fold-cust:hover{background:#fff;border-color:var(--terra,#b47360);border-bottom-color:var(--terra,#b47360);}
 .pg-fold-cust.on{background:#fff;color:var(--terra,#b47360);}
 .pg-fold-cust.on b{color:var(--terra,#b47360);}
+.pg-fold-cust.on{border-color:var(--terra,#b47360);}   /* v13.13 : critère allumé = cumulé avec le dossier de gauche */
+.pg-fold-ck{font-weight:700;margin-right:-2px;}
 /* v8.20 : ＋ Dossier / Pros / Archivées passent aussi en TRAIT PLEIN et texte lisible (fini le ton sur ton),
    tout en restant compacts : ce sont des tiroirs, pas des dossiers de travail. */
 .pg-fold-add{border-style:solid;color:var(--vert,#2e6e50);}
